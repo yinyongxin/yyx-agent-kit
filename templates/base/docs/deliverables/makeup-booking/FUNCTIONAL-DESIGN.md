@@ -175,6 +175,11 @@ Tab：全部 / 待支付 / 待服务 / 已完成 / 已取消
 
 ## 4. 订单状态机
 
+> **本节是 MVP 的 5 态子集，已不是全量口径。**
+> 状态值、迁移条件、金额公式、超时任务一律以 [`ORDER-STATE-MACHINE.md`](ORDER-STATE-MACHINE.md) 为准
+> （9 主状态：待支付 → 待接单 → 待服务 → 服务中 → 待确认 → 已完成，外加已取消 / 已拒绝 / 已关闭；退款是与主状态并行的独立子状态——订单上是 `Order.refundStatus`，退款单 `Refund.status` 另有 7 态，不占主状态位）。
+> 下面保留作历史对照，**不要据此写代码**。
+
 ```
 pending_payment ──支付成功──> deposit_paid ──确认──> confirmed ──完成──> completed
       │                           │                    │
