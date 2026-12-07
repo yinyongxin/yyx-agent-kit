@@ -2,3 +2,5 @@ node_modules/
 dist/
 # 源仓库本身不装依赖；在根目录跑 pnpm 命令会生成锁文件，不应提交
 pnpm-lock.yaml
+# Agent 的本地工作记录（memory 日志），属个人产物，不入库
+.workbuddy/
