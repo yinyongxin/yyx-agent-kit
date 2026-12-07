@@ -7,6 +7,11 @@
     "module": "Node16",
     "moduleResolution": "Node16",
     "verbatimModuleSyntax": false,
+    /* app.ts / pages / components 都只调用 App()/Page()/Component()，没有 import/export。
+       不显式设 force 时，moduleDetection 的默认值取决于 module：只有 Node16 才推成 force，
+       一旦 IDE 或旧 TS 按基座的 ESNext 解析，这些文件就成了「全局脚本」，
+       isolatedModules 下逐个报 TS1208。显式写死，不依赖推导。 */
+    "moduleDetection": "force",
     "lib": ["ES2023"],
     "types": ["miniprogram-api-typings"],
     /* 显式给 rootDir，否则 tsc 6 在 emit 时会因为 typings/ 与 src/ 并列而报 TS5011 */
