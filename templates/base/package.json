@@ -12,6 +12,7 @@
     "build": "pnpm schema:check && pnpm -r --workspace-concurrency=1 build && pnpm typecheck",
     "schema:check": "pnpm --filter @starter/server schema:check",
     "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
+    "verify:miniprogram": "pnpm --filter @starter/miniprogram verify",
     "lint": "oxlint apps packages --ignore-pattern \"**/next-env.d.ts\" --ignore-pattern \"**/generated/**\""
   },
   "devDependencies": {

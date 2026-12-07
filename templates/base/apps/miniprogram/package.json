@@ -1,0 +1,14 @@
+{
+  "name": "@starter/miniprogram",
+  "private": true,
+  "version": "0.0.0",
+  "description": "顾客侧微信小程序：Skyline 渲染 + 自研组件，无第三方 UI 库",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "verify": "node scripts/verify.js"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.0.0",
+    "typescript": "^6.0.3"
+  }
+}

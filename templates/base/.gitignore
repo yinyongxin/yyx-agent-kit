@@ -25,3 +25,6 @@ apps/*/src/routeTree.gen.ts
 
 # OpenAPI/Hey API 生成物（改接口后重新生成，勿手改）
 packages/api/src/generated/
+
+# 微信开发者工具的个人调试配置（本地设置会覆盖 project.config.json，各人机器不同，不入库）
+apps/miniprogram/project.private.config.json

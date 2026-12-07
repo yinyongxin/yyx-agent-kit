@@ -1,0 +1,10 @@
+{
+  "renderer": "skyline",
+  "componentFramework": "glass-easel",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "nav-bar": "/components/nav-bar/index",
+    "float-tab-bar": "/components/float-tab-bar/index",
+    "order-card": "/components/order-card/index"
+  }
+}

@@ -1,0 +1,32 @@
+.nav {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+}
+
+.nav.is-bordered {
+  border-bottom: 1rpx solid #f0f0f2;
+}
+
+.nav-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 38rpx;
+  padding-right: 38rpx;
+  background-color: #ffffff;
+}
+
+.nav-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  overflow: hidden;
+}
+
+.nav-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}

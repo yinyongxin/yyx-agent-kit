@@ -1,0 +1,67 @@
+<view class="page">
+  <nav-bar row-height="{{40}}">
+    <view slot="left" class="brand">
+      <image class="avatar" src="/assets/img/avatar.png" mode="aspectFill" />
+      <text class="brand-name">妆点</text>
+    </view>
+    <view slot="right" class="icons">
+      <image class="icon-24" src="/assets/icons/search.png" mode="aspectFit" />
+      <view class="bell">
+        <image class="icon-24" src="/assets/icons/bell.png" mode="aspectFit" />
+        <view class="dot"></view>
+      </view>
+    </view>
+  </nav-bar>
+
+  <scroll-view class="scroll" type="custom" scroll-y>
+    <view class="content">
+      <view class="banner">
+        <image class="banner-img" src="/assets/img/banner.png" mode="aspectFill" />
+        <view class="banner-mask"></view>
+        <text class="banner-title">让你的重要时刻，自带光芒</text>
+        <text class="banner-sub">主理化妆师亲自操刀 · 一对一专属妆造服务</text>
+      </view>
+
+      <view class="chips">
+        <view
+          wx:for="{{chips}}"
+          wx:key="*this"
+          class="chip {{index === activeChip ? 'is-active' : ''}}"
+          data-index="{{index}}"
+          bindtap="onChip"
+        >
+          <text class="chip-text">{{item}}</text>
+        </view>
+      </view>
+
+      <view class="promo">
+        <view class="promo-left">
+          <text class="promo-tag">活动</text>
+          <text class="promo-title">冬季新娘妆档期开放</text>
+          <text class="promo-sub">到店试妆享 8 折</text>
+        </view>
+        <image class="promo-img" src="/assets/img/promo.png" mode="aspectFill" />
+      </view>
+
+      <view class="section-head">
+        <text class="section-title">热门妆造</text>
+        <text class="section-more">查看全部</text>
+      </view>
+
+      <view class="hot-row">
+        <view wx:for="{{hot}}" wx:key="id" class="hot-card">
+          <view class="hot-cover">
+            <image class="hot-img" src="{{item.cover}}" mode="aspectFill" />
+            <view class="hot-badge">
+              <text class="hot-badge-icon">›</text>
+            </view>
+          </view>
+          <text class="hot-name">{{item.name}}</text>
+          <text class="hot-price">{{item.price}}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <float-tab-bar current="home" />
+</view>

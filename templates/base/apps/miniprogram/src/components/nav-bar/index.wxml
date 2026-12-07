@@ -1,0 +1,10 @@
+<view class="nav {{bordered ? 'is-bordered' : ''}}" style="padding-top:{{statusBarHeight}}px;">
+  <view class="nav-row" style="height:{{rowH}}px;padding-right:{{rightPad}}px;">
+    <view class="nav-left">
+      <slot name="left"></slot>
+    </view>
+    <view class="nav-right">
+      <slot name="right"></slot>
+    </view>
+  </view>
+</view>

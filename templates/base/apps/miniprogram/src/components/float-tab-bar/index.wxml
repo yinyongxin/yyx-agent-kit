@@ -1,0 +1,13 @@
+<view class="tabbar">
+  <view
+    wx:for="{{items}}"
+    wx:key="key"
+    class="item {{current === item.key ? 'is-active' : ''}}"
+    data-key="{{item.key}}"
+    data-url="{{item.url}}"
+    bindtap="onTap"
+  >
+    <image class="icon" src="/assets/icons/{{item.icon}}-{{current === item.key ? 'dark' : 'light'}}.png" />
+    <text class="label">{{item.label}}</text>
+  </view>
+</view>

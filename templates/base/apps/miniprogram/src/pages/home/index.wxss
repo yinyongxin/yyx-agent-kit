@@ -1,0 +1,267 @@
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background-color: #ffffff;
+}
+
+.scroll {
+  flex: 1;
+  height: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 27rpx;
+  padding: 15rpx 38rpx 192rpx;
+}
+
+/* 顶栏 */
+.brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 23rpx;
+}
+
+.avatar {
+  width: 77rpx;
+  height: 77rpx;
+  border-radius: 38rpx;
+  background-color: #f5f5f7;
+}
+
+.brand-name {
+  font-size: 38rpx;
+  line-height: 52rpx;
+  color: #1c1c1f;
+}
+
+.icons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 31rpx;
+}
+
+.icon-24 {
+  width: 46rpx;
+  height: 46rpx;
+}
+
+.bell {
+  position: relative;
+  width: 46rpx;
+  height: 46rpx;
+}
+
+.dot {
+  position: absolute;
+  right: 2rpx;
+  top: -2rpx;
+  width: 13rpx;
+  height: 13rpx;
+  border-radius: 7rpx;
+  background-color: #1c1c1f;
+}
+
+/* 主视觉 */
+.banner {
+  position: relative;
+  width: 100%;
+  height: 308rpx;
+  border-radius: 46rpx;
+  overflow: hidden;
+  background-color: #f5f5f7;
+}
+
+.banner-img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 设计稿为 #000 0% → 72% 的线性渐变；Skyline 支持 background-image 渐变，
+   但若真机上退化，文字对比度会不足，验收时重点看这一处 */
+.banner-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.banner-title {
+  position: absolute;
+  left: 38rpx;
+  top: 185rpx;
+  font-size: 42rpx;
+  line-height: 58rpx;
+  color: #ffffff;
+}
+
+.banner-sub {
+  position: absolute;
+  left: 38rpx;
+  top: 258rpx;
+  font-size: 23rpx;
+  line-height: 35rpx;
+  color: #e8e8e8;
+}
+
+/* 分类 */
+.chips {
+  display: flex;
+  flex-direction: row;
+  gap: 15rpx;
+}
+
+.chip {
+  padding: 19rpx;
+  border-radius: 38rpx;
+  background-color: #f5f5f7;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.chip.is-active {
+  background-color: #1c1c1f;
+}
+
+.chip-text {
+  font-size: 25rpx;
+  line-height: 25rpx;
+  color: #1c1c1f;
+}
+
+.chip.is-active .chip-text {
+  color: #ffffff;
+}
+
+/* 活动位 */
+/* 设计稿卡片 120 高、四边 padding 20，图片 100 在 flex 居中时上下溢出到 padding 区，
+   视觉上距边 10。这里保留 padding 20 + align-items center，让溢出行为与设计稿一致。 */
+.promo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 231rpx;
+  border-radius: 46rpx;
+  background-color: #f5f5f7;
+  padding: 38rpx;
+}
+
+.promo-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.promo-tag {
+  font-size: 23rpx;
+  line-height: 30rpx;
+  color: #7a7a7a;
+}
+
+.promo-title {
+  font-size: 38rpx;
+  line-height: 52rpx;
+  color: #1c1c1f;
+}
+
+.promo-sub {
+  font-size: 27rpx;
+  line-height: 36rpx;
+  color: #1c1c1f;
+}
+
+.promo-img {
+  width: 192rpx;
+  height: 192rpx;
+  border-radius: 31rpx;
+  background-color: #e8e8ea;
+}
+
+/* 热门 */
+.section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title {
+  font-size: 35rpx;
+  line-height: 48rpx;
+  color: #1c1c1f;
+}
+
+.section-more {
+  font-size: 25rpx;
+  line-height: 34rpx;
+  color: #7a7a7a;
+}
+
+.hot-row {
+  display: flex;
+  flex-direction: row;
+  gap: 27rpx;
+}
+
+.hot-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.hot-cover {
+  position: relative;
+  width: 100%;
+  height: 346rpx;
+  border-radius: 46rpx;
+  overflow: hidden;
+  background-color: #f5f5f7;
+}
+
+.hot-img {
+  width: 100%;
+  height: 100%;
+}
+
+.hot-badge {
+  position: absolute;
+  right: 0;
+  top: 17rpx;
+  width: 54rpx;
+  height: 48rpx;
+  border-radius: 24rpx 0 0 24rpx;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.hot-badge-icon {
+  font-size: 28rpx;
+  line-height: 28rpx;
+  color: #1c1c1f;
+}
+
+.hot-name {
+  margin-top: 27rpx;
+  margin-bottom: 8rpx;
+  font-size: 27rpx;
+  line-height: 36rpx;
+  color: #1c1c1f;
+}
+
+.hot-price {
+  font-size: 31rpx;
+  line-height: 42rpx;
+  color: #1c1c1f;
+}

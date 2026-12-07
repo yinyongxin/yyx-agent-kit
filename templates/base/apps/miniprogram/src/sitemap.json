@@ -1,0 +1,9 @@
+{
+  "desc": "妆点小程序 sitemap",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}

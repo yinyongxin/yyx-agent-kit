@@ -1,0 +1,9 @@
+<view class="card">
+  <view class="row">
+    <text class="status">{{status}}</text>
+    <text class="price">{{price}}</text>
+  </view>
+  <text class="title">{{title}}</text>
+  <text class="time">{{time}}</text>
+  <text wx:if="{{note}}" class="note">{{note}}</text>
+</view>

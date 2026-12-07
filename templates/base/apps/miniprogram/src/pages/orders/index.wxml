@@ -1,0 +1,50 @@
+<view class="page">
+  <nav-bar row-height="{{38}}">
+    <view slot="left">
+      <text class="page-title">预约</text>
+    </view>
+    <view slot="right">
+      <image class="icon-24" src="/assets/icons/filter.png" mode="aspectFit" />
+    </view>
+  </nav-bar>
+
+  <scroll-view class="scroll" type="custom" scroll-y>
+    <view class="content">
+      <view class="filters-wrap">
+        <scroll-view class="filters" type="custom" scroll-x>
+          <view class="filter-row">
+            <view
+              wx:for="{{filters}}"
+              wx:key="key"
+              class="filter {{activeFilter === item.key ? 'is-active' : ''}}"
+              data-key="{{item.key}}"
+              bindtap="onFilter"
+            >
+              <text class="filter-text">{{item.label}} {{item.count}}</text>
+            </view>
+          </view>
+        </scroll-view>
+        <view class="filters-fade"></view>
+      </view>
+
+      <view class="list">
+        <order-card
+          wx:for="{{visibleOrders}}"
+          wx:key="id"
+          status="{{item.status}}"
+          price="{{item.price}}"
+          title="{{item.title}}"
+          time="{{item.time}}"
+          note="{{item.note}}"
+        />
+      </view>
+
+      <view wx:if="{{visibleOrders.length === 0}}" class="empty">
+        <text class="empty-title">该状态下暂无订单</text>
+        <text class="empty-sub">换个筛选条件看看</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <float-tab-bar current="book" />
+</view>

@@ -1,0 +1,51 @@
+/* Skyline 没有 fixed 定位，悬浮条只能靠 absolute。
+   定位放在 :host 上，让组件宿主节点本身脱离文档流。 */
+:host {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.tabbar {
+  position: relative;
+  margin: 0 38rpx 38rpx;
+  height: 119rpx;
+  border-radius: 62rpx;
+  background-color: #1c1c1f;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12rpx;
+}
+
+.item {
+  flex: 1;
+  height: 95rpx;
+  border-radius: 50rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+}
+
+.item.is-active {
+  background-color: #ffffff;
+}
+
+.icon {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+.label {
+  font-size: 19rpx;
+  line-height: 26rpx;
+  color: #ffffff;
+}
+
+.item.is-active .label {
+  color: #1c1c1f;
+}
