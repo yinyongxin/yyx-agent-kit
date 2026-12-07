@@ -111,10 +111,11 @@
   color: #e8e8e8;
 }
 
-/* 分类 */
+/* 分类：一行放满 5 类，多的往下一行走（不横向滚动，避免和 scroll-view 抢手势） */
 .chips {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 15rpx;
 }
 

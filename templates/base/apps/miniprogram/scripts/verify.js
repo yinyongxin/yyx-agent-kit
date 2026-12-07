@@ -276,6 +276,52 @@ for (const f of wxmlFiles.filter((x) => x.startsWith("pages/"))) {
   }
 }
 
+/* ── 13. TS 源码是否真的会被编译成 JS ─────────────────────
+   开发者工具只认 .js：没开 TS 编译插件时，.ts 一个都不会产出，
+   appservice 启动时报「未找到 pages/home/index.js」，整页降级渲染——
+   静态 WXML 还在、数据绑定全空、自定义组件不注册（样式失效），
+   看起来像布局崩了，其实 JS 根本没跑。这里必须提前拦住。 */
+{
+  const cfgPath = path.resolve(__dirname, "../project.config.json");
+  let plugins = [];
+  if (fs.existsSync(cfgPath)) {
+    try {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+      const raw = cfg.setting && cfg.setting.useCompilerPlugins;
+      plugins = Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      errors.push(`project.config.json 解析失败: ${e.message}`);
+    }
+  } else {
+    errors.push("缺 project.config.json，开发者工具无法识别工程");
+  }
+  const tsEnabled = plugins.includes("typescript");
+  if (!tsEnabled) {
+    /* tsFiles 已包含 app.ts 与各页面/组件的入口，逐个要求存在同名 .js */
+    for (const f of tsFiles) {
+      checked++;
+      if (!exists(f.replace(/\.ts$/, ".js"))) {
+        errors.push(
+          `${f} 只有 TS 源码，而 project.config.json 未开启 TS 编译插件（setting.useCompilerPlugins 需含 "typescript"），` +
+            "appservice 会启动失败（未找到同名 .js）"
+        );
+      }
+    }
+  }
+  /* 同目录同时存在 .ts 与 .js：.js 会赢，而它多半是开发者工具补的空模板
+     （Page({ data: {} })），表现是页面静态结构还在、数据全空。 */
+  for (const f of tsFiles) {
+    const js = f.replace(/\.ts$/, ".js");
+    if (!exists(js)) continue;
+    checked++;
+    const body = read(js);
+    const looksStub = /data:\s*\{\s*\}/.test(body) && /onLoad\s*\(options\)\s*\{\s*\}/.test(body);
+    errors.push(
+      `${js} 与 ${f} 并存，.js 会覆盖 TS 逻辑${looksStub ? "（且它是开发者工具生成的空模板）" : ""}，删掉 .js 让工具编译 TS`
+    );
+  }
+}
+
 console.log(`检查项 ${checked} 个，文件 ${files.length} 个`);
 if (errors.length) {
   console.log(`\n错误 ${errors.length}:`);

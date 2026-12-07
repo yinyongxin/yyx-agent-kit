@@ -1,8 +1,16 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    /* 小程序运行时只有 CommonJS，不能沿用基座的 ESNext。
+       开发者工具用 useCompilerPlugins: ["typescript"] 调 tsc 转译，
+       若这里留 ESNext，产物里的 import/export 会在 appservice 里直接报语法错误。 */
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "verbatimModuleSyntax": false,
     "lib": ["ES2023"],
-    "types": ["miniprogram-api-typings"]
+    "types": ["miniprogram-api-typings"],
+    /* 显式给 rootDir，否则 tsc 6 在 emit 时会因为 typings/ 与 src/ 并列而报 TS5011 */
+    "rootDir": "."
   },
   "include": ["src", "typings"]
 }

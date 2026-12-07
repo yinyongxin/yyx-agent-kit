@@ -26,8 +26,26 @@ apps/miniprogram/
     ├── pages/             页面（四件套：json/wxml/wxss/ts）
     ├── components/        自研组件（三件套 + "component": true）
     ├── utils/             无 UI 的工具（导航栏尺寸、跳转）
-    └── assets/            图片与图标，全部从设计稿导出
+    └── assets/            图片与图标，**当前是占位图**（灰底带中文标签），上线前换真图
 ```
+
+## TS 与编译（2026-12-07 踩过）
+
+小程序运行时不认 `.ts`，靠 `project.config.json` 的 `setting.useCompilerPlugins: ["typescript"]`
+让开发者工具调 tsc 转译。关掉它的后果不是报错，而是**整页降级渲染**：
+
+- `appservice` 启动失败（`未找到 pages/home/index.js`），`Page()/Component()` 从未注册；
+- 静态 WXML 照样画出来，`data` 全空（`wx:for` 0 项）、组件样式全部失效（顶栏竖排、tabBar 消失）、
+  组件 `attached` 不跑（状态栏高度拿不到，内容压到时间下面）。看起来像布局崩了，其实是 JS 没跑。
+
+两条硬约束：
+
+1. 不要手写、也不要让工具在 `src/` 下生成同名 `.js`——`.js` 会盖住 `.ts`，
+   表现和上面一模一样（本次就是 `pages/*/index.js` 被工具补成了空的 `Page({ data: {} })`）。
+2. `tsconfig.json` 的 `module` 必须是 `Node16`（产物 CommonJS）；沿用基座的 `ESNext` 会产出
+   `import/export`，appservice 直接语法报错。
+
+两条都由 `scripts/verify.js` 第 13 项兜底。
 
 ## 与 packages 的关系（重要）
 
