@@ -10,10 +10,10 @@
 | 目录 | 管什么 | 一句话 |
 | --- | --- | --- |
 | `agents/` | **谁来做** | chief 总管做设计与方案、派活；qa 独立测试 |
-| `skills/` | **怎么做** | 5 个流程 skill + 4 个工程规范 skill + 1 个工具 skill |
+| `skills/` | **怎么做** | 6 个流程 skill + 4 个工程规范 skill + 2 个工具 skill |
 | `templates/base/` | **从哪开始** | 新项目的目录结构、Docker、认证、路由、Prisma 骨架 |
 
-一个需求按固定五阶段推进，**每阶段产出文件，文件齐了才准进下一阶段**。进度靠 `docs/deliverables/<slug>/` 里实际存在的文件判断，不靠记忆。
+一个需求按固定六阶段推进，**每阶段产出文件，文件齐了才准进下一阶段**。进度靠 `docs/deliverables/<slug>/` 里实际存在的文件判断，不靠记忆。
 
 ```text
 用户说「做个 X」
@@ -40,15 +40,16 @@ chief（总管，primary agent）判断阶段、守门禁
 
 | 角色 | 文件 | 模式 | 负责阶段 | 关键约束 |
 | --- | --- | --- | --- | --- |
-| **chief** | `agents/chief.md` | primary（默认入口） | 1、2、4、6；派活给 3、5 | 只能派 `qa` 和 `general`；阶段 1、2、4 必须自己做（上下文连续）；守全部门禁 |
-| **qa** | `agents/qa.md` | subagent | 5 | 判定者独立于实现者；不改业务代码，只改测试文件；结论不确定就写「阻塞」 |
+| **chief** | `agents/chief.md` | primary（默认入口） | 1、2、4、6（涉及 UI 时含 `01-design.md`）；派活给 3、5 | 只能派 `qa` 和 `general`；编辑权限关闭 `apps/**`、`packages/**`、`src/**`，实现改动派 general；阶段 1、2、4 必须自己做（上下文连续）；守全部门禁；轻量变更走轻量通道 |
+| **qa** | `agents/qa.md` | subagent | 5 | 判定者独立于实现者；权限只允许编辑 `05-*` 交付物、`screenshots/` 与测试文件，不改业务代码；结论不确定就写「阻塞」 |
 | **general** | 无文件（OpenCode 内置 subagent） | subagent | 3 | 由 chief 派发；prompt 必须写清 slug、交付目录、先读文件、目标、禁止事项 |
 
-### chief 每次接任务固定做三件事
+### chief 每次接任务固定做四件事
 
 1. 定需求代号 `slug`：用户给了就用，没给就生成 `YYYYMMDD-简短英文名`（如 `20261126-makeup-miniapp`）。
 2. 用 glob 查 `docs/deliverables/<slug>/` 已有文件，**用文件判断真实进度**。
 3. 加载 `product-pipeline` skill，按阶段表和门禁执行。
+4. 进入陌生目录先列目录并读入口文件（`index.ts`、`*.module.ts`、controller/service、`package.json`、脚本），代码是唯一事实来源。
 
 ### chief 的汇报格式
 
@@ -61,12 +62,16 @@ chief（总管，primary agent）判断阶段、守门禁
 
 | 阶段 | 负责人 | 交付物 | 准出标准 | 进入下一步的硬条件 |
 | --- | --- | --- | --- | --- |
-| 1 产品设计 | chief + `prd` | `01-prd.md`、`01-wireframe.md`、`01-interaction.md` | 每条功能有可判定验收标准；三件套通过交叉自检；非目标写明、假设单列 | 三件套齐备 + 自检通过 + **用户确认** → 才能做方案（阶段 1、2 必须同一人） |
+| 1 产品设计 | chief + `prd`（涉及 UI 时 + 设计工具） | `01-prd.md`、`01-wireframe.md`、`01-interaction.md`；涉及 UI 时另加 `01-design.md` | 每条功能有可判定验收标准；三件套通过交叉自检；非目标写明、假设单列；涉及 UI 时设计稿与 token 经用户确认 | 三件套齐备 + 自检通过 + **用户确认**（涉及 UI 时 `01-design.md` 一并确认） → 才能做方案（阶段 1、2 必须同一人） |
 | 2 技术方案 | chief + `tech-design` | `02-tech-design.md` | 逐条给可行性结论，无「需调整」「不可做」 | 全部「可做」+ 文件存在 → 才能派 general；出现「需调整/不可做」→ 回 PRD 修订重评 |
 | 3 开发实施 | general | 代码 + `03-dev-log.md` | 任务完成；typecheck / lint / build 通过 | dev-log 任务完成 → 才能进入代码审查 |
 | 4 代码审查 | chief + `code-review` | `04-code-review.md` | 审查清单逐项通过；缺陷为空或已复审通过 | 结论=通过 → 才能派 qa；不通过退回 general 修复 |
 | 5 测试回归 | qa | `05-test-plan.md`、`05-test-report.md` | 报告结论「通过」，无未处理高优缺陷 | 结论=通过 → 才能归档 |
 | 6 记录归档 | chief + `archive` | `06-record.md` + `docs/README.md`「需求索引」追加一行 | 决策与遗留项可追溯、索引入口正确 | 每道门禁通过后即可追加一条记录，不必等全部做完 |
+
+### 轻量变更通道
+
+纯 bugfix / 文案 / 样式 / 配置，且不涉及接口契约、数据模型/迁移、权限、支付、鉴权、外部依赖时，不强制产出 01/02 文档：在 `03-dev-log.md` 写明问题、根因、修复内容、验收与回归范围，仍须 `04-code-review.md` 与 `05-test-report.md`。一旦超出范围，立即升级回完整六阶段流程。涉及 UI 视觉的需求在阶段 1 另加 `01-design.md`，阶段 5 做真实渲染截图核对。
 
 ### 门禁为什么这样设
 
@@ -114,7 +119,7 @@ Skill ID = 目录名。加载靠 description 自动匹配，不用手写配置�
 | `react` | 开发 React 前端 | Vite + admin 用 Mantine+Tailwind、client/portal 只用 Tailwind、TanStack Router file-based、组件写法、原生 fetch |
 | `next` | 开发 Next.js 门户 | 仅 SEO/首屏场景用；默认 Server Component；metadata、取数与缓存、`transpilePackages` |
 
-### 3.3 工具类 `skills/tools/`（1 个）
+### 3.3 工具类 `skills/tools/`（2 个）
 
 | Skill | 什么时候加载 | 管什么 |
 | --- | --- | --- |
@@ -128,6 +133,8 @@ docs/deliverables/<slug>/
 ├── 01-prd.md               chief 写：做什么、验收标准
 ├── 01-wireframe.md         chief 写：页面上显示什么
 ├── 01-interaction.md       chief 写：页面怎么联动、状态机
+├── 01-design.md            涉及 UI 时：视觉方向、token、设计稿链接/导出图路径
+├── design/                 涉及 UI 时：设计稿导出图（页面/组件）
 ├── 02-tech-design.md       chief 写：可行性结论 + 任务拆分
 ├── 03-dev-log.md           general 写：改了什么
 ├── 04-code-review.md       chief 写：代码审查结论与缺陷清单
@@ -182,13 +189,14 @@ docs/deliverables/<slug>/
 
 ## 8. 全局 MCP 配置（当前）
 
-`C:\Users\Administrator\.config\opencode\opencode.json` 配了 3 个 server：
+`C:\Users\Administrator\.config\opencode\opencode.json` 配了 4 个 server（以实际配置为准）：
 
 | server | 类型 | 用途 |
 | --- | --- | --- |
-| `browse` | local | 浏览器自动化（`browse.exe mcp`） |
 | `ardot` | remote | 矢量设计画布（`http://127.0.0.1:50501/api/v1/mcp`） |
+| `penpot` | remote | Penpot 设计读写（`http://[::1]:4401/mcp`，本地 MCP 用 `tools/penpot/start-mcp.ps1` 启动） |
 | `MCP_DOCKER` | local | Docker MCP gateway（`docker mcp gateway run`），统一管理容器化 MCP server |
+| `notion` | remote | Notion 工作区读写（`https://mcp.notion.com/mcp`） |
 
 全局没有配 `skills` 数组和 `default_agent`——流水线只在项目级启用 chief。
 

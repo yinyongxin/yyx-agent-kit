@@ -4,7 +4,7 @@
 
 | 你想做什么 | 去哪 | 说明 |
 | --- | --- | --- |
-| 搞懂这套 agent / skill 系统 | [guides/agent-system.md](guides/agent-system.md) | **建议先读这份**：角色、五阶段门禁、10 个 skill、文件流转、同步机制 |
+| 搞懂这套 agent / skill 系统 | [guides/agent-system.md](guides/agent-system.md) | **建议先读这份**：角色、六阶段门禁、12 个 skill、文件流转、同步机制 |
 | 写需求、推进交付、查进度 | [本文「需求索引」](#需求索引) | 各需求的实际进度与交付物入口；交付物在 `docs/deliverables/<slug>/` |
 | 查工作约定和硬规则 | [guides/conventions.md](guides/conventions.md) | 一手来源、脚手架、模板同步、迁移、命名等跨需求规则 |
 | 写后端模块、定目录与接口 | [guides/server-module-architecture.md](guides/server-module-architecture.md) | Server 目录模板、构件放置、接口设计、DTO 与 OpenAPI 契约规范 |
@@ -60,5 +60,5 @@ docs/
 - 5 个历史需求已于 2026-11-26 补归档；其中 4 个未做独立阶段 5，已在各自 `06-record.md` 的「验证结论」如实标注，不伪造 QA 结论。
 - 代码审查阶段（阶段 4）是后加规则，历史需求都没有 `04-code-review.md`，不必回头补。
 - 历史目录里没有 `01-wireframe.md` / `01-interaction.md`——三件套是后来加入的规则（见 [CHANGELOG](CHANGELOG.md) 的 Unreleased），不必回头补。
-- 新需求按 [guides/agent-system.md](guides/agent-system.md) 的五阶段推进，slug 形如 `YYYYMMDD-kebab-case`。
+- 新需求按 [guides/agent-system.md](guides/agent-system.md) 的六阶段推进，slug 形如 `YYYYMMDD-kebab-case`。
 - 流水线阶段 6 更新本节的表格。
