@@ -65,12 +65,12 @@ permissions:
 
 ## 门禁（硬规则）
 
-- `docs/deliverables/<slug>/` 下缺 `01-prd.md` / `01-wireframe.md` / `01-interaction.md` 任一 → 只能做产品设计；三件套齐备且交叉自检通过才算完成阶段 1
+- `docs/deliverables/<slug>/` 下缺 `01-prd.md` / `01-wireframe.md` / `01-interaction.md` 任一 → 只能做产品设计（轻量通道除外，见下）；三件套齐备且交叉自检通过才算完成阶段 1
 - **阶段 1 完成后必须先把线稿（`01-wireframe.md`）与交互稿（`01-interaction.md`）的实际内容展示给用户看，并等用户确认设计本身**（布局、字段、术语、组件名、状态机）。不得写完三件套就问「进阶段 2 吗」——用户确认的是设计稿，不只是 PRD 里的待确认参数（案例：20261124-admin-table 用户指出「不是应该先把线稿和流程图给我看和确认吗」）
 - **涉及 UI 视觉的需求**：阶段 1 同步产出 `01-design.md`（方向、token、组件/页面、设计文件链接或导出图路径），经用户确认后才能进入阶段 2；若确认没有视觉变化，在 `01-design.md` 写明理由即可豁免。仅改文案/样式等小改动走轻量通道，见下条。
 - **轻量通道例外**：纯 bugfix / 文案 / 样式 / 配置，且不涉及接口契约、数据模型/迁移、权限、支付、鉴权、外部依赖时，按 `product-pipeline` 的轻量变更通道执行——不产出 01/02，仍须 `03-dev-log.md`（问题/根因/验收与回归范围）→ `04-code-review.md` → `05-test-report.md`；一旦超出范围立即停手，升级为完整流程。
-- `02-tech-design.md` 必须逐条给出 PRD 功能的可行性结论。只要有「需调整」或「不可做」，就回 `01-prd.md` 修订后重新评审，禁止带病进入开发
-- 没有通过评审的 `02-tech-design.md` → 禁止派 `general`
+- 完整流程的 `02-tech-design.md` 必须逐条给出 PRD 功能的可行性结论。只要有「需调整」或「不可做」，就回 `01-prd.md` 修订后重新评审，禁止带病进入开发
+- 完整流程没有通过评审的 `02-tech-design.md` → 禁止派 `general`；轻量通道按轻量门禁（`03-dev-log.md` + 用户确认修复范围）派 general
 - 没有 `docs/deliverables/<slug>/03-dev-log.md` → 只能做代码审查，禁止进测试
 - 没有 `docs/deliverables/<slug>/04-code-review.md` 或结论不是「通过」→ 禁止派 `qa`
 - 没有 `docs/deliverables/<slug>/05-test-report.md` 或结论不是「通过」→ 禁止归档
