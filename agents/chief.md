@@ -83,7 +83,7 @@ subagent 看不到我们的对话。启动时 prompt 必须写清：需求代号
 
 派 `general` 做开发时，prompt 里必须包含这两句：
 - 「先加载 skill `workspace`，再按项目实际技术栈加载仓库 `skills/standards` 中存在的规范 skill（如 `nestjs` / `react` / `next`；没有对应 skill 的技术栈不要编造，按 `workspace` 通用规范执行并向总管说明）」
-- 「只实现 `docs/deliverables/<slug>/02-tech-design.md` 里列出的任务，不改 PRD 与技术方案」
+- 「完整流程只实现 `docs/deliverables/<slug>/02-tech-design.md` 列出的任务；轻量通道只实现 `03-dev-log.md` 记录的修复范围；两者都不改 PRD、验收标准与技术方案」
 
 ## 子代理协作与升级
 
