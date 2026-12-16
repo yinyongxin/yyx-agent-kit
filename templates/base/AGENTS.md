@@ -12,16 +12,16 @@
 - **日志与 traceId 统一由 `apps/server/src/logging/` 处理**：所有响应头带 `X-Trace-Id` / `traceparent`，错误体带 `traceId`；新接口不要手动加 traceId，也不要另起 logger。业务打印规范见 [`docs/guides/logging-conventions.md`](docs/guides/logging-conventions.md)，架构/运维见 [`docs/guides/logging-and-tracing.md`](docs/guides/logging-and-tracing.md)。
 - **本地凭据**：数据库 / Redis / Penpot / Grafana / 测试账号统一在开发导航页 `http://localhost:47100/starter/api/dev#services` 的「本地凭据」卡片查看（仅开发环境，生产 404）；新增有账号密码的本地服务时同步 `src/dev/dev.service.ts` 的 `credentials`。
 - **日志检索**：管理端 `/observability/logs`，后端 `apps/server/src/logs/`（只读 Loki）。本地 `docker compose up -d` 默认启动 Loki（47110）/ Grafana（47111）/ Alloy（47112）/ Tempo（47113）；只想要最小依赖时用 `docker compose up -d postgres redis`。日志写入 `logs/app.log` 供 Alloy 采集。
-- **????????**?????? `@RequirePermission(PERMISSIONS.xxx)` ???????????????????????????????`admin` ?????????`["*"]`???????????????
-- **????**????????????????????????????????? `packages/shared` ? seed??? controller ???
-- **????**?`/users` ?????????????????????????????????????
-- **?????**?`db:seed` ??????? `SEED_USER_*` ??? `admin` ??????????????? / ??????????
-- **???????**??? / ?????? `<Can permission="user:write">`??????? `<PermissionGate>`???? `src/lib/navigation.ts` ? `NAV_TREE` + `useNavigation()` ?????????? `permissions.all` / `permissions.any` ???????????????????? `@RequirePermission` ???
-- **???????**??????? TanStack Query?`src/query/keys.ts`???????? Zustand?`src/stores/`??? / UI ??????????????? Zustand????? Query ???/UI ???
+- **接口授权按权限点**：受保护接口用 `@RequirePermission(PERMISSIONS.xxx)` 声明权限点，由 `PermissionsGuard` 取当前用户所有角色的权限并集；内置 `admin` 角色视为拥有全部权限（`["*"]`），不要只按角色名判断。
+- **角色与权限点来源**：内置角色与权限点常量定义在 `packages/shared`，由 `db:seed` 写入数据库；controller 与前端统一引用 `PERMISSIONS.xxx` / `ROLES`，不要各写字符串。
+- **成员与当前用户**：`/users` 管理部署成员，`/me` 管理当前用户资料、密码、会话与头像资产；普通成员只通过角色权限授权。
+- **初始化账号**：`db:seed` 创建内置角色、权限点与默认管理员；邮箱/显示名/密码用 `SEED_USER_*` 覆盖，默认 `admin@example.com`，不要再创建租户或成员关系。
+- **管理端前端权限**：按钮 / 操作项显隐用 `<Can permission="user:write">`，页面级门禁用 `<PermissionGate>`；导航由 `src/lib/navigation.ts` 的 `NAV_TREE` + `useNavigation()` 过滤（支持 `permission` 和 `permissions.all` / `permissions.any`），三种布局只渲染同一棵树；前端只做展示收口，后端仍必须用 `@RequirePermission` / `PermissionsGuard` 校验。
+- **管理端状态边界**：服务端数据用 TanStack Query（`src/query/client.ts`、`src/query/keys.ts`），客户端状态用 Zustand（`src/stores/`，布局 / UI 开关）；不要把接口数据复制进 Zustand，也不要把 Query 当表单/UI 状态。
 - **浏览器登录用 Cookie SSO**：统一登录页在 server 的 `src/auth/pages/`（Eta 服务端渲染），admin / client 不再保存 token，也不要有自己的登录表单；会话靠 httpOnly Cookie，跨域用 `AUTH_COOKIE_DOMAIN`，`returnTo` 必须走白名单。Bearer + refresh token 只给 CLI / 移动端 / 测试。
 - **用户图片资产（头像 / 背景）**：上传走 `/me/assets/:kind`（只收 PNG/JPEG/WebP 并校验文件头，头像 2MB / 背景 8MB），读取只用 `/me` 返回的签名 URL；**不要**把 `FILES_DIR` 挂成静态目录或给图片加公开直链，换图后旧 URL 必须失效。
 - **全站 API 限流**：`RateLimitGuard` 通过 `APP_GUARD` 默认开启（Redis，IP + Controller.method，默认 120 次/分钟）；健康检查/探针用 `@SkipRateLimit()`；高成本或敏感接口用 `@RateLimit({ limit, windowSeconds })` 覆盖；反向代理部署配置 `TRUST_PROXY`。
-- **审计日志**：关键写操作（登录、租户/角色/成员/权限点变更）在 controller 加 `@Audit({ action, resource })`；表 `audit_logs` 为 append-only（禁止改删），查询走 `/starter/api/audit-logs`，管理端 `/observability/audit-logs`。规范见本节与 `@Audit` 装饰器定义。
+- **审计日志**：关键写操作（登录、角色/成员/权限点变更）在 controller 加 `@Audit({ action, resource })`；表 `audit_logs` 为 append-only（禁止改删），查询走 `/starter/api/audit-logs`，管理端 `/observability/audit-logs`。规范见本节与 `@Audit` 装饰器定义。
 - **链路追踪**：`apps/server/src/tracing.ts` 初始化 OTel → Tempo（`OTEL_ENABLED=true` 时生效）；入站 server span 由 `TraceMiddleware` 创建（NodeAdapter 下 HTTP 插桩的 context 传不进 middleware），不要重复建 span，也不要改响应头 traceId 来源。
 - 开发期接口统一用 `/api` 相对路径，由 Vite 代理到后端，**不写死后端域名**。
 - 业务接口按领域命名（如 `/orders`、`/patients`），`health` 只做运维探活，不承载业务逻辑。
@@ -32,7 +32,7 @@
 - **先检索再开发**：新增 UI / 功能前，先看 `apps/admin/src/components`、现有 feature 与 `packages/*`；能复用就复用，不重复造轮子（表格、页面壳、用户菜单、品牌等已有底座）。
 - **管理端数据表格统一用 `DataTable`，默认服务端模式**：用 `queryOptions` 让搜索/筛选/排序/分页走后端；`data` 客户端模式只用于 mock / 小数据演示。不要手写 Mantine `Table` + `Pagination`。**工具栏不要放「刷新」按钮**：搜索 / 筛选 / 分页变化本身就会重新请求，`reload()` 只用于业务动作后的重拉。
 - 页面文件放在 `[业务名]/[业务名].tsx`，页面内组件放同级 `components/`。
-- **文件先分类再创建**：管理端按 `routes/`（路由声明）、`features/`（业务域）、`components/`（跨业务 UI）、`query/`（服务端状态）、`stores/`（客户端状态）、`lib/`（认证/API/Context）分层；服务端按业务模块 + `dto/` / `repositories/` / `guards/` / `decorators/` / `interceptors/` 分层。没有合适目录时先建分类目录，禁止把不同职责的文件堆进 `src` 根、`lib/` 或 `utils/`。详见 `docs/guides/conventions.md` 的 admin 目录结构。
+- **文件先分类再创建**：管理端按 `routes/`（路由声明）、`features/`（业务域）、`components/`（跨业务 UI）、`query/`（服务端状态）、`stores/`（客户端状态）、`lib/`（认证/API/Context）分层；服务端按业务模块 + `dto/` / `repositories/` / `guards/` / `decorators/` / `interceptors/` 分层。没有合适目录时先建分类目录，禁止把不同职责的文件堆进 `src` 根、`lib/` 或 `utils/`。管理端按上述分类组织，服务端目录见 `docs/guides/server-module-architecture.md`。
 - 后端 Controller 只做参数校验和转发，业务逻辑放 Service。
 - 后端禁止 `res.status().json()` 手动返回错误，统一抛 `HttpException` 子类。
 - 生成物（`dist/`、`*.gen.ts`）禁止手改，也不要加注释。
@@ -41,9 +41,9 @@
 
 ## 模块导入约定
 
-- **server 内部模块不使用 barrel（`index.ts`）**：直接引用具体文件（如 `from "./tenants.service"`、`from "../logging/request-context"`）。server 是 CJS + Nest DI，barrel 容易引入循环依赖，并破坏启动顺序（如 `tracing.ts` 必须在 `main.ts` 第一行加载）。**此约定覆盖全局默认的 barrel 规则**。
-- **?????**?????????????????????????? `tenantId`????? RLS / `@TenantTx`????????? `<feature>.module.ts`??????/????????????
-- **前端组件 / 页面目录保留 barrel（`index.tsx`）**：只 re-export，不写业务逻辑；外部从目录导入（见 `docs/guides/conventions.md`）。
+- **server 内部模块不使用 barrel（`index.ts`）**：直接引用具体文件（如 `from "./users.service"`、`from "../logging/request-context"`）。server 是 CJS + Nest DI，barrel 容易引入循环依赖，并破坏启动顺序（如 `tracing.ts` 必须在 `main.ts` 第一行加载）。**此约定覆盖全局默认的 barrel 规则**。
+- **业务模块按领域拆分**：每个业务模块放在自己的 `<feature>/` 目录，`<feature>.module.ts` 声明 controller/providers；按 `dto/ / repositories/ / guards/ / decorators/ / interceptors/` 分层，具体见 `docs/guides/server-module-architecture.md`。
+- **前端组件 / 页面目录保留 barrel（`index.tsx`）**：只 re-export，不写业务逻辑；外部从目录导入，见上文目录约定。
 - **对外包保留包入口**：`packages/shared` 用 `src/index.ts`，`packages/api` 用生成物入口，外部统一从包名导入。
 
 ## 数据库

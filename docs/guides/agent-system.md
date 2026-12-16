@@ -71,7 +71,7 @@ chief（总管，primary agent）判断阶段、守门禁
 
 ### 轻量变更通道
 
-纯 bugfix / 文案 / 样式 / 配置，且不涉及接口契约、数据模型/迁移、权限、支付、鉴权、外部依赖时，不强制产出 01/02 文档：在 `03-dev-log.md` 写明问题、根因、修复内容、验收与回归范围，仍须 `04-code-review.md` 与 `05-test-report.md`。一旦超出范围，立即升级回完整六阶段流程。涉及 UI 视觉的需求在阶段 1 另加 `01-design.md`，阶段 5 做真实渲染截图核对。
+纯 bugfix / 文案 / 样式 / 配置，且不涉及接口契约、数据模型/迁移、权限、支付、鉴权、外部依赖时，不强制产出 01/02 文档：chief 先在 `03-dev-log.md` 顶部写明问题、根因、验收与回归范围，用户确认后派 general；完成后补齐实际改动与验证，仍须 `04-code-review.md` 与 `05-test-report.md`。一旦超出范围，立即升级回完整六阶段流程。涉及 UI 视觉的需求在阶段 1 另加 `01-design.md`，阶段 5 做真实渲染截图核对。
 
 ### 门禁为什么这样设
 
@@ -136,7 +136,7 @@ docs/deliverables/<slug>/
 ├── 01-design.md            涉及 UI 时：视觉方向、token、设计稿链接/导出图路径
 ├── design/                 涉及 UI 时：设计稿导出图（页面/组件）
 ├── 02-tech-design.md       chief 写：可行性结论 + 任务拆分
-├── 03-dev-log.md           general 写：改了什么
+├── 03-dev-log.md           chief 写范围（轻量通道）/ general 写：改了什么
 ├── 04-code-review.md       chief 写：代码审查结论与缺陷清单
 ├── 05-test-plan.md         qa 写：用例
 ├── 05-test-report.md       qa 写：结论 + 缺陷

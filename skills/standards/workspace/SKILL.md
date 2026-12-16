@@ -5,6 +5,11 @@ description: 通用工程规范：pnpm、mise、monorepo、构建产物、部署
 
 # 工程规范
 
+## 技术调研与可行性结论
+
+- 新建/引入/升级技术前，按 `tooling` skill 用 ego-browser 查官网/官方文档确认当前用法与版本，不凭旧经验写配置或命令。
+- **下「不可行/不支持」结论前必须多方交叉验证**：除一手官方文档外，至少交叉验证一个独立来源（官方字段表/参考手册、GitHub issue/discussion、官方示例仓库）；PoC 失败先排查漏配、版本或选项，不凭单次实验判定不可行。
+
 ## 包管理与运行时
 
 - **包管理**: pnpm（禁止使用 npm 或 yarn）
@@ -112,7 +117,7 @@ docker compose down -v          # 停止并删数据卷（危险）
 ```
 
 - 数据库：**PostgreSQL + pgvector**（`pgvector/pgvector:pg17`），初始化 SQL 已 `CREATE EXTENSION vector`，向量检索单库搞定，不另起向量库；访问封装成 `VectorStore` 接口，将来可换 Qdrant。
-- **数据库结构变更强制走 Prisma Migrate**（详见 `docs/guides/conventions.md` 第 5 节）：改 `schema.prisma` → `pnpm --filter @starter/server db:migrate -- --name <语义名>` 生成迁移文件 → review SQL 后提交入库 → 生产/CI `db:deploy` 应用。`prisma:push` **仅一次性原型验证**，禁止用于正式开发与生产；`migrate` 管 DDL、`db:seed` 管初始数据，不可混用；已应用迁移禁止手改，修正走新迁移或反向迁移。
+- **数据库结构变更强制走 Prisma Migrate**（详见项目 `docs/guides/database-conventions.md`）：改 `schema.prisma` → `pnpm --filter @starter/server db:migrate -- --name <语义名>` 生成迁移文件 → review SQL 后提交入库 → 生产/CI `db:deploy` 应用。`prisma:push` **仅一次性原型验证**，禁止用于正式开发与生产；`migrate` 管 DDL、`db:seed` 管初始数据，不可混用；已应用迁移禁止手改，修正走新迁移或反向迁移。
 - 端口：默认 54732(Postgres) / 46379(Redis)，映射到宿主，**多项目并存时每个项目的 `.env` 用不同端口**。应用端口仍走 47xxx 段。
 - 连接：本地进程用 `localhost` + 映射端口（见 `.env` 的 `DATABASE_URL` / `REDIS_URL`）；容器内用 service 名 `postgres` / `redis`。
 - 密码只放 `.env`（已 gitignore），不写死在代码或提交里。

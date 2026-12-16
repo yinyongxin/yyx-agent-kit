@@ -86,13 +86,13 @@ description: 产品从需求到上线的六阶段流程与门禁。当用户说�
 
 交付物（仍放 `docs/deliverables/<slug>/`）：
 
-- `03-dev-log.md` 顶部写明：问题/诉求、根因、修复内容、验收与回归范围
+- `03-dev-log.md`：chief 先在顶部写明问题/诉求、根因、验收与回归范围；用户确认后派 general，完成后补齐实际改动与验证结果
 - `04-code-review.md`：逐项审查结论（覆盖本次改动相关项）
 - `05-test-report.md`：实际验证命令与结果；涉及页面/交互时附浏览器截图或手工验证记录
 - 不要求 `01-prd.md` / `01-wireframe.md` / `01-interaction.md` / `02-tech-design.md`
 - 涉及视觉方案变化时按上方「设计阶段」补 `01-design.md`（纯样式微调且无视觉方案变化时在 `03-dev-log.md` 写明理由即可）
 
-轻量通道门禁：`03-dev-log.md` 存在且用户确认修复范围 → 可修复；`04-code-review.md` 通过 → 才能验证；`05-test-report.md` 通过 → 才能归档。主流程仍由 chief 守门，开发/验证按需派 general/qa。
+轻量通道门禁：chief 在 `03-dev-log.md` 顶部记录问题/根因/验收与回归范围并获用户确认 → 才能派 general 修复；general 完成后补齐实际改动与验证 → `04-code-review.md` 通过 → 才能验证；`05-test-report.md` 通过 → 才能归档。主流程仍由 chief 守门，开发/验证按需派 general/qa。
 
 升级规则：一旦发现需要改接口、数据、权限、支付或影响范围超出预期，立刻停手，补完整流程所需交付物后再继续。用户明确说「只是临时验证」时才允许不写任何文档。
 
