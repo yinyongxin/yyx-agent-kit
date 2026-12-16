@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **业务模板旧文案同步**：`apps/portal` 模板改为六阶段交付流水线 / 代码审查步骤 / 全局 RBAC + Cookie SSO；`apps/server/README.md` 按单租户结构与实际 scripts 重写，移除多租户、RLS、tenancy 及不存在的命令
 - **修复 agent/skill 与模板文档衔接**：轻量通道改为 chief 先在 `03-dev-log.md` 写问题/根因/验收/回归范围并经用户确认；`templates/base/docs/README.md` 补文档地图与需求索引；skills 移除对生成项目不存在的 `docs/guides/conventions.md` 的引用；把「不可行结论前多方交叉验证」补入 `workspace` skill；修复 `templates/base/AGENTS.md` 中被编码损坏的权限/账号/状态/模块规则并更新为单租户口径
 - **QA 权限补全**：`qa` 增加 git 写命令 deny，并明确 shell 不能绕过编辑限制（仍非完整沙箱）；门户模板等业务文案暂不改动
 - **chief 能力梳理**：统一阶段口径为六阶段（product-pipeline、chief 汇报模板、agent-system、README 索引）；修正 skill 计数与全局 MCP 清单；新增轻量变更通道（纯 bugfix/文案/样式/配置不强制 01/02，仍保留 dev-log / code-review / test-report）；UI 需求新增 `01-design.md` + 设计确认与阶段 5 真实渲染核对；chief 补齐子代理完成回报、重试上限、阻塞升级、并行边界与长任务续接规则；**智能体与业务分离**：chief 移除 Prisma/脚手架/端口/命名/浏览器/业务目录权限等具体业务规则，只保留流程与门禁，技术细节归 skill 与项目 `AGENTS.md`；qa 的数据库迁移验收规则移入 `qa-regression` skill，qa 权限仍只允许测试与验收交付物、禁止 git 写命令
