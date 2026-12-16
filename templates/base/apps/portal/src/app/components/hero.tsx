@@ -25,7 +25,7 @@ export const Hero = () => (
         <span className="block text-[var(--color-brand)]">按规范交付</span>
       </h1>
       <p className="mt-8 max-w-2xl text-base leading-8 text-[var(--color-muted)]">
-        个人 OpenCode 配置与全栈项目模板：五阶段交付流水线、按技术栈拆分的规范、项目自包含的
+        个人 OpenCode 配置与全栈项目模板：六阶段交付流水线、按技术栈拆分的规范、项目自包含的
         Docker 环境，以及一条命令创建项目的 CLI。
       </p>
       <div className="mt-10 flex flex-wrap items-center justify-center gap-4">

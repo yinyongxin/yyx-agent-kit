@@ -41,7 +41,7 @@ chief（总管，primary agent）判断阶段、守门禁
 | 角色 | 文件 | 模式 | 负责阶段 | 关键约束 |
 | --- | --- | --- | --- | --- |
 | **chief** | `agents/chief.md` | primary（默认入口） | 1、2、4、6（涉及 UI 时含 `01-design.md`）；派活给 3、5 | 只能派 `qa` 和 `general`；编辑权限关闭 `apps/**`、`packages/**`、`src/**`，实现改动派 general；阶段 1、2、4 必须自己做（上下文连续）；守全部门禁；轻量变更走轻量通道 |
-| **qa** | `agents/qa.md` | subagent | 5 | 判定者独立于实现者；权限只允许编辑 `05-*` 交付物、`screenshots/` 与测试文件，不改业务代码；结论不确定就写「阻塞」 |
+| **qa** | `agents/qa.md` | subagent | 5 | 判定者独立于实现者；权限只允许编辑 `05-*` 交付物、`screenshots/` 与测试文件，并禁止 git 写命令，不改业务代码；结论不确定就写「阻塞」 |
 | **general** | 无文件（OpenCode 内置 subagent） | subagent | 3 | 由 chief 派发；prompt 必须写清 slug、交付目录、先读文件、目标、禁止事项 |
 
 ### chief 每次接任务固定做四件事
