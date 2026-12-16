@@ -2,7 +2,7 @@ import { GradientIcon, SectionTitle } from "./ui";
 
 const stacks = [
   { name: "workspace", desc: "pnpm / mise / monorepo", detail: "端口 47xxx、Docker 与数据库迁移" },
-  { name: "nestjs", desc: "模块分层 / Prisma 迁移", detail: "NestJS 官方认证授权、异常处理" },
+  { name: "nestjs", desc: "模块分层 / Prisma 多租户", detail: "NestJS 官方认证授权、异常处理" },
   { name: "react", desc: "Vite + Tailwind + Mantine", detail: "路由、组件与文件命名约定" },
   { name: "next", desc: "App Router / Server Component", detail: "SEO 与 monorepo 共享包搭配" },
 ];

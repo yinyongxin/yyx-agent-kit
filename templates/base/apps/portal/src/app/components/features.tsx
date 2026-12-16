@@ -3,8 +3,8 @@ import { SectionTitle } from "./ui";
 const features = [
   {
     tag: "pipeline",
-    title: "六阶段交付流水线",
-    desc: "PRD → 技术方案 → 开发 → 代码审查 → 测试 → 归档，每阶段都有门禁",
+    title: "五阶段交付流水线",
+    desc: "PRD → 技术方案 → 开发 → QA → 归档，每阶段都有门禁",
   },
   {
     tag: "skills",
@@ -28,8 +28,8 @@ const features = [
   },
   {
     tag: "auth",
-    title: "全局 RBAC 与 Cookie SSO",
-    desc: "部署级角色权限 + httpOnly Cookie 会话；NestJS 官方认证授权",
+    title: "租户与 RBAC 骨架",
+    desc: "tenantId 由 Prisma 中间件注入；NestJS 官方认证授权",
   },
 ];
 
