@@ -115,7 +115,7 @@ Skill ID = 目录名。加载靠 description 自动匹配，不用手写配置�
 | Skill | 什么时候加载 | 管什么 |
 | --- | --- | --- |
 | `workspace` | 所有项目；chief 派 general 时必带 | pnpm、mise、monorepo 结构、端口 47xxx、构建产物、PM2、Docker（PostgreSQL+pgvector / Redis）、**数据库变更强制 migrate 禁 push** |
-| `nestjs` | 开发 NestJS 后端 | NestJS 12 + TS 6、Prisma 7 多文件 schema、官方认证授权、默认拒绝、多租户 extension、RBAC 五表 |
+| `nestjs` | 开发 NestJS 后端 | NestJS 12 + TS 6、Prisma 7 多文件 schema、官方认证授权、默认拒绝、单租户部署级 RBAC（`PermissionsGuard` + `@RequirePermission`） |
 | `react` | 开发 React 前端 | Vite + admin 用 Mantine+Tailwind、client/portal 只用 Tailwind、TanStack Router file-based、组件写法、原生 fetch |
 | `next` | 开发 Next.js 门户 | 仅 SEO/首屏场景用；默认 Server Component；metadata、取数与缓存、`transpilePackages` |
 

@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | `error` | 需要人处理：外部依赖不可用、数据不一致、未预期异常 | 支付回调验签失败、队列消费失败 |
 | `warn` | 可恢复 / 需关注：业务规则拒绝、重试、降级、慢查询 | 库存不足拒绝下单、第三方重试 |
-| `info` | 关键业务事件：创建/更新/删除、登录、状态流转、任务开始/结束 | 租户创建、订单支付成功 |
+| `info` | 关键业务事件：创建/更新/删除、登录、状态流转、任务开始/结束 | 成员创建、订单支付成功 |
 | `debug` | 开发排查：分支选择、缓存命中、外部调用参数（脱敏后） | 缓存未命中回源 |
 | `trace` | 极细粒度，默认关闭 | 循环内单条处理 |
 
@@ -28,8 +28,8 @@
 
 ## 3. 字段约定
 
-- `msg`：动作 + 对象，建议英文短语（如 `tenant created`、`order payment failed`），便于检索
-- 业务字段用 camelCase：`tenantId`、`userId`、`orderId`、`status`、`count`、`duration`
+- `msg`：动作 + 对象，建议英文短语（如 `user created`、`order payment failed`），便于检索
+- 业务字段用 camelCase：`userId`、`orderId`、`status`、`count`、`duration`
 - `traceId` / `requestId` 由 pino mixin 自动注入，**不要手动加**
 - 大对象只记关键标识：`{ orderId, itemCount }`，不要整个 order
 - 数组只记长度或前几个 id：`{ ids: ids.slice(0, 10), total: ids.length }`
@@ -42,19 +42,19 @@ Nest `Logger` 的第二个参数是 **context**，不是结构化字段；结构
 import { Injectable, Logger } from "@nestjs/common";
 
 @Injectable()
-export class TenantsService {
-  private readonly logger = new Logger(TenantsService.name);
+export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
 
-  async create(input: CreateTenantDto) {
-    const tenant = await this.repo.create(input);
+  async create(input: CreateUserDto) {
+    const user = await this.repo.create(input);
 
     // ✅ msg + 业务字段，context 固定为类名
     this.logger.log(
-      { msg: "tenant created", tenantId: tenant.id, slug: tenant.slug },
-      TenantsService.name,
+      { msg: "user created", userId: user.id, email: user.email },
+      UsersService.name,
     );
 
-    return tenant;
+    return user;
   }
 }
 ```
@@ -62,12 +62,12 @@ export class TenantsService {
 ```ts
 // ✅ 业务拒绝用 warn
 this.logger.warn(
-  { msg: "tenant create rejected", slug: input.slug, reason: "slug exists" },
-  TenantsService.name,
+  { msg: "user create rejected", email: input.email, reason: "email exists" },
+  UsersService.name,
 );
 
 // ❌ 不要拼接整个对象
-this.logger.log(JSON.stringify(tenant));
+this.logger.log(JSON.stringify(user));
 ```
 
 ## 5. 接口层
@@ -78,9 +78,9 @@ this.logger.log(JSON.stringify(tenant));
 
 ```ts
 @Post()
-@Audit({ action: "tenant.create", resource: "tenant" })
-create(@Body() dto: CreateTenantDto) {
-  return this.tenants.create(dto);
+@Audit({ action: "user.create", resource: "user" })
+create(@Body() dto: CreateUserDto) {
+  return this.users.create(dto);
 }
 ```
 

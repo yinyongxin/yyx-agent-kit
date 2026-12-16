@@ -64,7 +64,7 @@
 - 生产禁止 `db push`；回滚写反向迁移，不靠 push 抹平
 - seed 的 `update` 只覆盖展示字段，不覆盖 `code` / `isSystem` 等标识或控制字段
 - 权限点 `code` 是不可变标识，变更走「新增 → 废弃 → 数据迁移」
-- 新租户的角色初始化不放 seed，放租户创建业务逻辑
+- 内置角色与权限点由 `db:seed` 初始化；新增权限点/角色走迁移或 seed，不散落在业务请求里
 
 ## 6. 前端样式与组件库
 
@@ -95,7 +95,7 @@
 
 | 场景 | 规则 | 示例 |
 | --- | --- | --- |
-| NestJS 后端文件 | 小写连字符 + 点分隔角色后缀 | `app.module.ts`、`jwt-auth.provider.ts`、`users.repository.ts`、`tenant-context.util.ts`、`order.policy.ts` |
+| NestJS 后端文件 | 小写连字符 + 点分隔角色后缀 | `app.module.ts`、`jwt-auth.provider.ts`、`users.repository.ts`、`request-context.util.ts`、`order.policy.ts` |
 | 纯类型定义 | `<name>.types.ts` | `user.types.ts` |
 | React 组件 | PascalCase，文件名 = 组件名 | `AdminLayout.tsx`、`DashboardPage.tsx` |
 | CSS Modules | 与组件同名 + `.module.css` | `HeaderMegaMenu.module.css` |
@@ -117,10 +117,10 @@ apps/admin/src/
 ├── main.tsx / index.css / routeTree.gen.ts（生成，勿改）
 ├── routes/                  # 文件路由：只放 createFileRoute 声明（约 5 行），指向 features 的页面组件
 │   ├── __root.tsx / index.tsx（工作台，默认页）/ settings.tsx
-│   └── access/{users,roles,tenants,permissions}.tsx   # 目录结构=URL：/access/users
+│   └── access/{users,roles,permissions}.tsx   # 目录结构=URL：/access/users
 ├── features/                # 按业务领域组织，页面/组件都文件夹化
 │   ├── dashboard/DashboardPage/{index.tsx, DashboardPage.tsx, DashboardContent.tsx}
-│   ├── access/users/{index.tsx, UsersPage.tsx, UsersContent.tsx}（roles/tenants/permissions 同）
+│   ├── access/users/{index.tsx, UsersPage.tsx, UsersContent.tsx}（roles/permissions 同）
 │   └── settings/SettingsPage/{index.tsx, SettingsPage.tsx, SettingsContent.tsx}
 ├── components/              # 通用组件 + 布局，全部文件夹化 + index.tsx barrel
 │   ├── PageShell/{index.tsx, PageShell.tsx, PageShell.module.css, types.ts}
@@ -129,20 +129,20 @@ apps/admin/src/
 │   └── header/HeaderMegaMenu、navbar/{DoubleNavbar,NavbarNested}（三种菜单模式，各含 index.tsx + tsx + css）
 ├── query/                   # TanStack Query：QueryClient、Query Key、跨页面 query hooks
 │   └── client.ts / keys.ts
-├── stores/                  # Zustand：当前租户、布局等纯客户端状态
-│   └── tenant-store.ts / layout-store.ts
+├── stores/                  # Zustand：布局、Modal/侧栏等纯客户端状态
+│   └── layout-store.ts
 └── lib/                     # 认证、API 客户端、Context Provider、纯工具
     ├── auth.ts / api-client.ts / api-error.ts
-    ├── me.tsx / permissions.tsx / tenant.tsx
+    ├── me.tsx / permissions.tsx
     └── navigation.ts
 ```
 
-- **状态分类**：服务端数据（`/me`、租户列表、权限、列表/详情）用 `query/`；客户端状态（当前租户、布局、Modal/侧栏开关）用 `stores/`；不要把接口数据复制进 Zustand，也不要把 Query 当表单/UI 状态。
-- **query key 带租户**：租户业务数据的 key 必须包含 `tenantId`，例如 `["tenant", tenantId, "members"]`；切换租户后 key 自动变化，避免串租户。
+- **状态分类**：服务端数据（`/me`、权限、列表/详情）用 `query/`；客户端状态（布局、Modal/侧栏开关）用 `stores/`；不要把接口数据复制进 Zustand，也不要把 Query 当表单/UI 状态。
+- **query key 按资源组织**：服务端数据的 key 按资源与查询参数组织（如 `["users", query]`、`["roles"]`）；单租户部署不需要 `tenantId` 维度。
 - **routes 与页面分离**：route 文件只声明路由并指向 features 里的页面，页面实现不写在 route 里。
 - **路由目录 = URL**：`routes/access/users.tsx` → `/access/users`；改路由文件路径后必须同步改导航组件里的 `to`/`link`，并**先跑一次 `pnpm --filter @starter/admin build`（或 dev）重新生成 `routeTree.gen.ts`，再跑 typecheck**（否则 typecheck 用旧 routeTree 会报错）。
 - **组件/页面文件夹化 + barrel**：每个组件和页面都是目录，内含 `index.tsx`（**只 re-export，不写业务逻辑**）+ 实现文件 + 可选的 `*.module.css` / `types.ts` / `enums.ts` / `functions.ts` / `common/`。外部统一从目录导入（`import { X } from "./X"`），不引用内部文件名。组件目录允许 `index.tsx`（导出 JSX 组件）。
-- **server 内部不用 barrel**：`apps/server` 直接引用具体文件（`from "./tenants.service"`），避免循环依赖与启动顺序问题（`tracing.ts` 必须在 `main.ts` 第一行加载）；对外包（`packages/shared` / `packages/api`）保留包入口。详见 `templates/base/AGENTS.md` 的「模块导入约定」。
+- **server 内部不用 barrel**：`apps/server` 直接引用具体文件（`from "./users.service"`），避免循环依赖与启动顺序问题（`tracing.ts` 必须在 `main.ts` 第一行加载）；对外包（`packages/shared` / `packages/api`）保留包入口。详见 `templates/base/AGENTS.md` 的「模块导入约定」。
 - **页面 = 壳 + 内容**：`XxxPage` 只负责用 `<PageShell title description actions>` 包一层，`XxxContent` 放可复用业务 UI（表格/表单/API 调用），不含页面级标题。内容组件可被其它页面/弹窗复用。`PageShell` 统一布局，`PlaceholderContent` 只是它的一种内容实现（占位）。
 - **路径别名**：Vite 前端（admin/client）统一 `@/*` → `./src/*`。**双配置**：tsconfig `paths` 负责类型检查 + `vite.config.ts` 的 `resolve.alias` 负责运行时解析（Vite 8 官方推荐，不用 `resolve.tsconfigPaths`）。跨目录引用用 `@/components/X`、`@/features/X`；同目录 barrel 内部与 css 相对路径保持 `./X`。**TS 7 已移除 `baseUrl`**，只用 `paths` 即可（见踩坑记录 #23）。
 

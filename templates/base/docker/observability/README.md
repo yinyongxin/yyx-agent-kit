@@ -48,7 +48,7 @@ apps/server（OTel） ──► OTLP HTTP 47114 ──► Tempo ──► Grafan
 
 ## 注意
 
-- label 只保留 `service` / `env` / `level`；traceId / userId / tenantId 用 structured metadata，**不要**改成 label（高基数）
+- label 只保留 `service` / `env` / `level`；traceId / userId 用 structured metadata，**不要**改成 label（高基数）
 - 本地 Loki 保留 168h、Tempo 保留 24h；长期保留换对象存储并单独部署 compactor
 - 修改配置后 `docker compose restart loki alloy tempo grafana`
 - 管理端日志页依赖 `LOKI_URL`（默认 `http://localhost:47110`）与 `LOG_SERVICE_NAME`（默认 `starter-api`）

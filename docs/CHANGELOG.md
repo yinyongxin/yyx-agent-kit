@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **清理模板与指南旧多租户文案**：`templates/base/docs/guides/server-module-architecture.md`、`logging-and-tracing.md`、`logging-conventions.md`、`docker/observability/README.md` 改为单租户口径；`skills/standards/nestjs` 移除多租户/RBAC/租户路由旧规；根 `docs/guides` 同步这些指南，并清理 conventions、agent-system、credentials、pitfalls 中过期的租户/RLS/演示账号描述
 - **业务模板旧文案同步**：`apps/portal` 模板改为六阶段交付流水线 / 代码审查步骤 / 全局 RBAC + Cookie SSO；`apps/server/README.md` 按单租户结构与实际 scripts 重写，移除多租户、RLS、tenancy 及不存在的命令
 - **修复 agent/skill 与模板文档衔接**：轻量通道改为 chief 先在 `03-dev-log.md` 写问题/根因/验收/回归范围并经用户确认；`templates/base/docs/README.md` 补文档地图与需求索引；skills 移除对生成项目不存在的 `docs/guides/conventions.md` 的引用；把「不可行结论前多方交叉验证」补入 `workspace` skill；修复 `templates/base/AGENTS.md` 中被编码损坏的权限/账号/状态/模块规则并更新为单租户口径
 - **QA 权限补全**：`qa` 增加 git 写命令 deny，并明确 shell 不能绕过编辑限制（仍非完整沙箱）；门户模板等业务文案暂不改动

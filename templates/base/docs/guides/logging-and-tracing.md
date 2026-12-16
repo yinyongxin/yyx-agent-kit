@@ -45,7 +45,7 @@ pino + nestjs-pino 在这些点成熟，NodeAdapter 实测通过（健康检查�
 
 - **应用/请求日志**：pino JSON 写 stdout；开发同时写 `logs/app.log` 供本地 Alloy 采集
 - **审计日志**：PostgreSQL 独立表（后续），不混入请求日志
-- **慢查询**：`scoped` extension 计时（`SLOW_SQL_MS`，默认 100ms）+ 租户事务整体耗时；日志 `msg: "slow query" / "slow transaction"`
+- **慢查询**：如启用慢查询扩展，按 `SLOW_SQL_MS`（默认 100ms）记录 `msg: "slow query"`，不混入业务日志
 - **不要**：把完整请求日志写进业务库；Loki label 不要放 traceId（高基数）
 
 ### 代码位置与分层
@@ -102,12 +102,11 @@ pino + nestjs-pino 在这些点成熟，NodeAdapter 实测通过（健康检查�
   "traceId": "54e0...",
   "requestId": "f004...",
   "userId": "...",
-  "tenantId": "...",
-  "req": { "id": "...", "method": "GET", "url": "/api/me/tenants", "headers": { "authorization": "***" } },
+  "req": { "id": "...", "method": "GET", "url": "/starter/api/me", "headers": { "authorization": "***" } },
   "res": { "statusCode": 200 },
   "responseTime": 13,
   "reqBody": null,
-  "resBody": [{ "id": "...", "slug": "default" }],
+  "resBody": { "id": "...", "email": "admin@example.com" },
   "msg": "request completed"
 }
 ```
@@ -151,7 +150,7 @@ Grafana 固定 **12.x**：13.x 的 Loki/Tempo bundled 插件在 Explore 里加�
 配置位置：`docker/observability/`
 
 - `loki-config.yaml`：单进程 filesystem，保留 7 天，开启 structured metadata
-- `alloy-config.alloy`：tail `logs/*.log` → 解析 JSON → `level` 做 label，traceId/requestId/userId/tenantId 做 structured metadata
+- `alloy-config.alloy`：tail `logs/*.log` → 解析 JSON → `level` 做 label，traceId/requestId/userId 做 structured metadata
 - `tempo-config.yaml`：单进程 local 存储，OTLP HTTP/gRPC 接收，保留 24h
 - `grafana/provisioning`：预置 Loki + Tempo 数据源（Tempo 可跳同 traceId 的 Loki 日志）
 - `grafana/provisioning/alerting/rules.yaml`：错误日志过多、慢请求过多两条告警规则
@@ -164,7 +163,7 @@ Grafana 固定 **12.x**：13.x 的 Loki/Tempo bundled 插件在 Explore 里加�
 验证：
 
 ```bash
-curl -s http://localhost:47100/starter/starter/api/health > /dev/null
+curl -s http://localhost:47100/starter/api/health > /dev/null
 curl -s -G http://localhost:47110/loki/api/v1/query_range \
   --data-urlencode '{service="starter-api"}' --data-urlencode 'limit=5'
 ```
@@ -175,11 +174,11 @@ curl -s -G http://localhost:47110/loki/api/v1/query_range \
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/starter/api/logs` | 时间范围 / level / traceId / userId / tenantId / path / keyword 检索 |
+| GET | `/starter/api/logs` | 时间范围 / level / traceId / userId / path / keyword 检索 |
 | GET | `/starter/api/logs/stats?range=15m` | 按 level 统计（页面徽章 + 分页总数） |
 | GET | `/starter/api/logs/trace/:traceId` | 同 traceId 时间线（近 24h 升序） |
 
-- 平台管理员专用（`PlatformAdminGuard`）
+- 需要 `log:read` 权限（`PermissionsGuard` + `@RequirePermission`）
 - Loki 不可达时返回 502/503，不影响业务接口
 - 分页为近似（Loki 无 offset）：`limit = page*pageSize + 1` 后切片，单次上限 5000
 
@@ -193,11 +192,10 @@ curl -s -G http://localhost:47110/loki/api/v1/query_range \
 
 已落地，见 `apps/server/src/audit/`：
 
-- 表 `audit_logs`（append-only）：`actorUserId` / `actorLabel` / `tenantId` / `action` / `resource` / `result` / `before` / `after` / `traceId` / `ip` / `userAgent`
-- 数据库层 RLS 禁止 UPDATE / DELETE（不建 policy），写入用 `createMany`
+- 表 `audit_logs`（append-only，只插入、不提供 UPDATE/DELETE）：`actorUserId` / `actorLabel` / `action` / `resource` / `result` / `before` / `after` / `traceId` / `ip` / `userAgent`
 - 关键写操作在 controller 加 `@Audit({ action, resource })`；登录在 `CredentialsService` 手动记录成功 / 失败
-- 更新 / 删除的旧值：service 拿到旧实体后调 `RequestContext.setAuditBefore(value)`，拦截器写入 `before`，详情里可与 `after` 对比
-- 查询：`GET /starter/starter/api/audit-logs`、`GET /starter/starter/api/audit-logs/:id`（平台管理员）
+- 更新 / 删除的旧值：service 拿到旧实体后调 `AuditContext.setBefore(value)`，拦截器写入 `before`，详情里可与 `after` 对比
+- 查询：`GET /starter/api/audit-logs`、`GET /starter/api/audit-logs/:id`（需要 `audit:read`）
 - 管理端 `/observability/audit-logs`
 - 与请求日志分开：请求日志是排障数据（Loki，短保留），审计是合规数据（PostgreSQL，长保留）
 
@@ -221,7 +219,7 @@ curl -s -G http://localhost:47110/loki/api/v1/query_range \
 - 成功请求 body 日志生产默认关闭；错误 / 慢请求可 100%
 - 慢查询：阈值 `SLOW_SQL_MS` 默认 100ms；`SLOW_SQL_LOG_PARAMS` 默认关闭（参数可能含业务数据）
 - Loki 查询必须限制时间范围，按 label（service/env/level）过滤
-- label 基数：只放 service/env/level；traceId/userId/tenantId 用 structured metadata
+- label 基数：只放 service/env/level；traceId/userId 用 structured metadata
 - OTel 只保留 HTTP client / pg / dns 等基础插桩；`instrumentation-nestjs-core` 必须关闭（不支持 Nest 12）
 - Tempo 本地保留 24h；生产换对象存储（S3/MinIO），采样率按流量调低
 
@@ -232,7 +230,7 @@ curl -s -G http://localhost:47110/loki/api/v1/query_range \
 - 登录请求日志中 `password` / `accessToken` 为 `[REDACTED]`
 - 401/500 响应体带 `traceId`，日志级别 warn/error
 - 日志页能按 level / 时间范围 / traceId 查到对应请求
-- 审计页能查到登录成功/失败与租户 CRUD，`after` 不含密码
+- 审计页能查到登录成功/失败与成员/角色变更，`after` 不含密码
 - 慢查询日志：`SLOW_SQL_MS=1` 时日志出现 `msg:"slow query"`（带 traceId / model / operation）
 - Tempo：`GET /starter/api/traces/<响应头 traceId>` 200，含 `GET /starter/api/...` server span 与 `pg.query:*` 子 span
-- `pnpm --filter @starter/server test:e2e`、`test:tenants`、`test:rls`、`test:generated`、`test:logs`、`test:audit`、`test:traces` 全过
+- `pnpm --filter @starter/server test:generated`、`test:logs`、`test:traces`、`test:authz`、`test:cookie` 等相关脚本全过

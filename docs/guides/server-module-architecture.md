@@ -26,17 +26,17 @@ apps/server/
 │   │   └── prisma.service.ts
 │   ├── auth/                   # 领域模块：认证与授权
 │   │   ├── auth.module.ts
-│   │   ├── auth.controller.ts  # /api/auth/*
-│   │   ├── me.controller.ts    # /api/me/*（当前用户资源）
+│   │   ├── auth.controller.ts  # /starter/api/auth/*
 │   │   ├── credentials.service.ts
 │   │   ├── dto/
 │   │   ├── guards/
 │   │   ├── middleware/
 │   │   ├── decorators/
-│   │   └── providers/
+│   │   ├── providers/
+│   │   └── repositories/
 │   └── <feature>/              # 业务模块（users / orders / ...）
 │       ├── <feature>.module.ts
-│       ├── <feature>.controller.ts
+│       ├── <feature>.controller.ts  # 可多个 controller（如 users/me.controller.ts）
 │       ├── <feature>.service.ts
 │       ├── dto/
 │       │   ├── create-<feature>.dto.ts
@@ -51,9 +51,10 @@ apps/server/
 
 规则：
 
-- **一个业务领域一个模块目录**，目录名用复数 kebab-case（`users/`、`audit-logs/`）。存量 `auth/`、`tenancy/` 为单数，保留不改。
-- **一个模块可以有多个 controller**，按路由前缀/资源划分（Nest 一个 controller 只能绑一个 `@Controller()` 前缀）。例如 `auth/` 下：`auth.controller.ts` 管 `/auth/*`（登录动作），`me.controller.ts` 管 `/me/*`（当前用户资源）。不要为了「一模块一 controller」把不同前缀硬塞进同一个类。
-- `/me/*` 属于「当前用户」资源：暂放 `auth/`（与身份强相关）；出现独立 `users/` 模块后，迁到 `users/me.controller.ts`。
+- **一个业务领域一个模块目录**，目录名用复数 kebab-case（`users/`、`tickets/`）。基础设施/横切模块 `auth/`、`audit/`、`logging/`、`logs/`、`dev/` 保留现有命名。
+- **一个模块可以有多个 controller**，按路由前缀/资源划分（Nest 一个 controller 只能绑一个 `@Controller()` 前缀）。例如 `users/` 下：`users.controller.ts` 管 `/users/*`（部署成员管理），`me.controller.ts` 管 `/me/*`（当前用户资源）。不要为了「一模块一 controller」把不同前缀硬塞进同一个类。
+- `/me/*` 属于「当前用户」资源，放在 `users/me.controller.ts`；认证凭据查询在 `auth/repositories/auth-users.repository.ts`。
+- **单租户部署**：没有 `/t/:tenantId/*` 路由前缀、`tenantId` 参数和租户上下文；角色、权限点、成员都是部署级。需要多客户隔离时采用一个客户一套部署。
 - **类型/工具文件**：少量（≤3 个）时用 `*.types.ts` / `*.util.ts` 放模块根；同类文件超过 3 个、或需要跨模块复用时，再建 `types/` / `utils/`。不要为 1–2 个文件提前建目录。
 - **已定义的构件目录**（`dto/`、`repositories/`、`providers/`、`guards/`、`middleware/`、`decorators/`、`interceptors/`）只要有 1 个文件就按目录放置，与上面的「阈值」规则不同。
 - **目录 README 不是默认产物**：源码目录不按目录写 README。模块约束（不变量、破坏性操作、跨模块规则）写在入口文件顶部注释、类型/测试，或统一的 `AGENTS.md` / `docs/guides`；判断以代码为准。
@@ -67,12 +68,12 @@ apps/server/
 | Controller | `<feature>/<feature>.controller.ts` | 只做参数校验、路由转发；不写业务逻辑、不写 `res.json()` |
 | Provider / Service | `<feature>/<feature>.service.ts` | 业务逻辑；依赖 Repository / Prisma |
 | Module | `<feature>/<feature>.module.ts` | 声明 controller / providers / exports；根模块只 `imports` |
-| Repository | `<feature>/repositories/` | 数据访问；方法签名接收 `tx: Prisma.TransactionClient`（由 Controller 的 `@TenantTx()` 传入），全局表用 `prisma.scoped` |
+| Repository | `<feature>/repositories/` | 数据访问；注入 `PrismaService`，负责查询、`select` 与事务细节；Controller/Service 不直接拼 Prisma 查询 |
 | Middleware | 全局：`common/middleware/`；局部：`<feature>/middleware/` | 只做请求预处理（解析上下文、写 header），不做授权判断 |
 | Exception Filter | 全局：`common/filters/`；局部：`<feature>/filters/` | 统一错误响应格式；业务错误抛 `HttpException` 子类 |
 | Pipe | 全局：`common/pipes/`；局部：`<feature>/pipes/` | 转换/校验；全局 `ValidationPipe` 已在 `main.ts` 注册 |
-| Guard | 全局：`common/guards/`；局部：`<feature>/guards/` | 认证/授权；租户路由必须挂 `TenantMembershipGuard` |
-| Interceptor | 全局：`common/interceptors/`；局部：`<feature>/interceptors/` | 横切逻辑（响应包装、日志、事务）；租户路由必须挂 `TenantTransactionInterceptor` |
+| Guard | 全局：`common/guards/`；局部：`<feature>/guards/` | 认证/授权；受保护接口用 `PermissionsGuard` + `@RequirePermission` |
+| Interceptor | 全局：`common/interceptors/`；局部：`<feature>/interceptors/` | 横切逻辑（响应包装、日志、审计等）；事务由业务 Service 按需控制 |
 | 自定义装饰器 | 全局：`common/decorators/`；局部：`<feature>/decorators/` | 只做元数据/参数提取；业务语义装饰器放模块内 |
 | DTO（入参/出参） | `<feature>/dto/` | 跨模块复用的放 `src/dto/` |
 | 常量/类型（跨端） | `packages/shared` | 前后端共用的路由、常量、类型 |
@@ -95,7 +96,7 @@ apps/server/
 
 - 全局构件的注册点只在 `main.ts`（`useGlobal*`）或 `app.module.ts`（`APP_*` provider），不要散落到各模块。
 - 管道顺序：全局 `ValidationPipe` 先跑；参数级 pipe 只做类型转换（如 `ParseUUIDPipe`）。
-- 守卫顺序：全局认证 → 全局授权 → 路由级守卫；`tenantId` 由 `TenantMembershipGuard` 校验，不要再用 `ParseUUIDPipe` 期待 400。
+- 守卫顺序：全局认证 → 全局授权 → 路由级 `PermissionsGuard`；路径 id 用 `ParseUUIDPipe` 在 controller 入口校验。
 
 ### 2.2 配置
 
@@ -109,16 +110,12 @@ apps/server/
 
 ### 3.1 路由
 
-- 统一前缀 `/api`（`API_PREFIX`，来自 `@starter/shared`）。
-- 资源用**复数 + kebab-case**：`/api/users`、`/api/audit-logs`。
-- **资源分两级**：
-  - **平台级** `/api/tenants`、`/api/platform/*`：只允许 `PlatformAdminGuard`（平台管理员）。
-  - **租户级** `/api/t/:tenantId/...`：必须挂 `TenantMembershipGuard` + `TenantTransactionInterceptor`。
-  - 租户**本身**的 CRUD 属于平台级，不要写进 `/t/:tenantId/...`。
-- 非资源动作才用动词：`POST /api/auth/sign-in`、`POST /api/users/:id/disable`。
-- 关联资源用嵌套：`/api/users/:id/roles`。
+- 统一前缀 `/starter/api`（`API_PREFIX`，来自 `@starter/shared`，随 `APP_NAME` 变化）。
+- 资源用**复数 + kebab-case**：`/starter/api/users`、`/starter/api/roles`、`/starter/api/audit-logs`。
+- **单租户路由**：所有业务资源直接挂在 `/starter/api/<resource>`；没有 `/t/:tenantId/*` 前缀或租户参数。
+- 非资源动作才用动词子路由：`POST /starter/api/auth/sign-in`、`POST /starter/api/auth/logout`。
+- 关联资源用嵌套：`/starter/api/users/:id/roles`。
 - **路由常量**：新增接口先在 `packages/shared` 的 `API_ROUTES` 加常量，controller 与 api 层引用，不要各写一份字符串。
-- 租户路由的参数名**必须叫 `tenantId`**：`TenantMembershipGuard` 只读 `req.params.tenantId`，写成 `:id` 会静默 404。
 
 ### 3.2 方法与状态码
 
@@ -136,7 +133,7 @@ apps/server/
 
 > DELETE 默认返回 200；要按上表返回 204，需显式 `@HttpCode(204)` + `@ApiNoContentResponse()`。
 
-> 删除有依赖的资源（如租户仍有成员/订阅）返回 **409**，不要级联删业务数据；停用用 `PATCH status`。
+> 删除有依赖的资源（如仍被其他记录引用）返回 **409**，不要静默级联删数据；需要停用时用 `PATCH status` 软停用。
 
 ### 3.3 错误响应
 
@@ -154,8 +151,8 @@ apps/server/
 列表响应用具体类（不要泛型，运行时会被擦除）：
 
 ```ts
-export class TenantListResponseDto {
-  @ApiProperty({ type: [TenantResponseDto] }) items!: TenantResponseDto[];
+export class UserListResponseDto {
+  @ApiProperty({ type: [UserResponseDto] }) items!: UserResponseDto[];
   @ApiProperty() total!: number;
   @ApiProperty() page!: number;
   @ApiProperty() pageSize!: number;
@@ -166,16 +163,18 @@ export class TenantListResponseDto {
 
 - 公开端点：`@Public()`（health、sign-in）。
 - 需要登录：默认全局认证 guard；方法/类上再加 `@Can.Anyone()` 明确授权要求。
-- 需要特定权限：`@Can(Policy, "ability")`。
-- 租户路由：`@UseGuards(TenantMembershipGuard)` + `@UseInterceptors(TenantTransactionInterceptor)`。
+- 需要特定平台策略：`@Can(Policy, "ability")`。
+- 按权限点授权：受保护接口挂 `@UseGuards(PermissionsGuard)` + `@RequirePermission(PERMISSIONS.userRead)`（可传多个，全部满足）。权限来自当前用户所有角色权限的并集；内置 `admin` 角色视为拥有全部权限（`["*"]`）。
+- 全站限流：`RateLimitGuard`（`APP_GUARD`）默认开启，按 IP + Controller.method 固定窗口；健康检查用 `@SkipRateLimit()`，单路由用 `@RateLimit({ limit, windowSeconds })` 覆盖。Redis 不可用时 fail-open。
+- 单租户部署无需租户成员守卫或租户事务拦截器；事务由业务 Service 按需处理。
 - Swagger：需要登录的 controller 加 `@ApiBearerAuth()`；公开端点不要加。
-- 错误响应也要声明（至少 401；租户路由补 403/404），用共享的 `ErrorResponseDto`，否则生成的错误类型是 `unknown`。
+- 错误响应也要声明（至少 401，受保护接口补 403/404），用共享的 `ErrorResponseDto`，否则生成的错误类型是 `unknown`。
 
 ### 3.6 OpenAPI 契约
 
 - 每个 controller：`@ApiTags("领域")`；每个方法：`@ApiOperation({ summary })`。
 - **每个成功响应必须声明 `@ApiOkResponse` / `@ApiCreatedResponse` 的 `type`**，否则生成的前端类型是 `unknown`。
-- 路径参数必须出现在 handler 签名里（如 `@Param("tenantId")`），否则 Swagger 不会生成 path 参数，生成客户端无法传参。
+- 路径参数必须出现在 handler 签名里（如 `@Param("id", ParseUUIDPipe)`），否则 Swagger 不会生成 path 参数，生成客户端无法传参。
 - 改完接口后运行 `pnpm api:generate`；生成物禁止手改。`openapi.json` **提交入库**（契约 diff），`src/generated/` **不提交**；clean clone / CI 先 `pnpm api:generate` 再 typecheck。
 
 ## 4. DTO 规范
@@ -184,7 +183,7 @@ export class TenantListResponseDto {
 
 - Body：`create-<feature>.dto.ts` / `update-<feature>.dto.ts`（更新用 `PartialType`）。
 - Query：`query-<feature>.dto.ts`，需要类型转换的字段加 `@Type(() => Number)`。
-- Param：简单 id 用 `@Param("id", ParseUUIDPipe)`；但 `tenantId` 由 `TenantMembershipGuard` 校验（非法/非成员统一 404），**不要加 ParseUUIDPipe 期待 400**；复杂参数用 DTO。
+- Param：简单 id 用 `@Param("id", ParseUUIDPipe)`；复杂参数用 DTO。
 - 校验：`class-validator` + 全局 `ValidationPipe({ whitelist: true, transform: true })`；禁止在 controller 里手写 if 校验。
 - Swagger：每个字段 `@ApiProperty` / `@ApiPropertyOptional`，带 `example` 与约束（`enum`、`format`、`minimum`）。
 
@@ -251,33 +250,27 @@ users/
 // users.controller.ts
 @ApiTags("users")
 @ApiBearerAuth()
-@Controller("t/:tenantId/users")
-@UseGuards(TenantMembershipGuard)
-@UseInterceptors(TenantTransactionInterceptor)
+@UseGuards(PermissionsGuard)
+@Controller(asRoute(API_ROUTES.users))
 export class UsersController {
   constructor(private readonly users: UsersService) {}
 
-  @ApiOperation({ summary: "租户内用户列表" })
+  @ApiOperation({ summary: "部署成员列表" })
   @ApiOkResponse({ type: UserListResponseDto })
   @Get()
+  @RequirePermission(PERMISSIONS.userRead)
   @Can.Anyone()
-  list(
-    @TenantTx() tx: Prisma.TransactionClient,
-    @Param("tenantId") _tenantId: string,
-    @Query() query: QueryUsersDto,
-  ) {
-    return this.users.list(tx, query);
+  list(@Query() query: QueryUsersDto) {
+    return this.users.list(query);
   }
 
-  @ApiOperation({ summary: "创建用户" })
+  @ApiOperation({ summary: "创建成员" })
   @ApiCreatedResponse({ type: UserResponseDto })
   @Post()
+  @RequirePermission(PERMISSIONS.userWrite)
   @Can.Anyone()
-  create(
-    @TenantTx() tx: Prisma.TransactionClient,
-    @Body() dto: CreateUserDto,
-  ) {
-    return this.users.create(tx, dto);
+  create(@Body() dto: CreateUserDto) {
+    return this.users.create(dto);
   }
 }
 ```
@@ -289,16 +282,16 @@ export class UsersController {
 - [ ] 入参 DTO 有 class-validator + `@ApiProperty`
 - [ ] 成功响应有 `@ApiOkResponse`/`@ApiCreatedResponse` 的 `type`
 - [ ] 出参用 response DTO，不返回 Prisma 实体
-- [ ] 租户路由挂了 `TenantMembershipGuard` + `TenantTransactionInterceptor`
-- [ ] 租户表查询用 `@TenantTx()`，未用 `prisma.scoped`
+- [ ] 受保护接口挂 `PermissionsGuard` 并按操作加 `@RequirePermission(...)`
+- [ ] 无租户参数 / 租户事务拦截器；数据访问走注入的 `PrismaService`
 - [ ] 错误抛 `HttpException` 子类，不手写 `res.json()`
 - [ ] 公开端点标 `@Public()` 且不加 `@ApiBearerAuth`
 - [ ] 运行 `pnpm api:generate`，生成物未手改
-- [ ] 全量 `pnpm build` / `pnpm lint` / `test:e2e` 通过
+- [ ] 全量 `pnpm build` / `pnpm lint` / 相关 `test:*` 通过
 
 ## 7. 与当前代码的对应关系
 
 - `auth/` 已按本规范拆出 `dto/`；`guards/`、`middleware/`、`decorators/`、`providers/` 仍平铺在模块根，后续新增文件按本规范放置，存量文件可渐进迁移。
-- `tenancy/` 已有 `dto/`、`interceptors/`、`decorators/`，作为租户路由模板。
-- `tenants/` 是**平台级租户 CRUD** 模板：`PlatformAdminGuard` + 分页/筛选 + slug 冲突 409 + 删除依赖检查 409。
-- 全局异常过滤器、响应包装拦截器尚未引入；需要时放 `common/filters/`、`common/interceptors/`，并在 `app.module.ts` 注册。
+- `users/` 是单租户部署成员管理模板：`/users` + `/me/*` 分开 controller，权限点由 `PermissionsGuard` + `@RequirePermission` 校验。
+- `roles/`、`permissions/` 是部署级 RBAC 实现：角色可分配权限点，权限点目录只读。
+- 全局异常过滤器在 `logging/` 模块；响应包装拦截器按需放 `common/interceptors/`，并在 `app.module.ts` 注册。
