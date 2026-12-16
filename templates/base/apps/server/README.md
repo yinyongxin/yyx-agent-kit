@@ -62,11 +62,10 @@ pnpm --filter @starter/server test:generated # OpenAPI 生成客户端联动
 ## 关联
 
 - 模块目录、构件放置、接口与 DTO 规范：[`docs/guides/server-module-architecture.md`](../../docs/guides/server-module-architecture.md)
-- 认证/租户/RLS 的约束见 `src/auth/README.md`、`src/prisma/README.md`、`src/tenancy/README.md`
+- 认证/租户/RLS 的约束见 `docs/guides/identity-model.md` 与 `src/auth/`、`src/prisma/` 入口代码
 
 ## 同步要求
 
-- 新增 `src/*` 目录必须有 `README.md`。
 - 接口变更后运行 `pnpm api:generate`，同步 `packages/starter/api/openapi.json`。
-- 新增租户表必须补 RLS 迁移，并在 `prisma/README.md` 记录。
+- 新增租户表必须补 RLS 迁移。
 - 改 `prisma/models/*.prisma` 后运行 `pnpm --filter @starter/server schema:check`；字段规范见 [`docs/guides/database-conventions.md`](../../docs/guides/database-conventions.md)。

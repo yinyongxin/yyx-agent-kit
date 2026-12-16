@@ -110,7 +110,7 @@
 
 ### admin 目录结构（TanStack Router + Mantine）
 
-**先分类再建文件**：业务页面放 `features/`，跨业务 UI 放 `components/`，路由声明放 `routes/`，服务端状态放 `query/`，客户端状态放 `stores/`，认证/API/Context 等基础设施放 `lib/`。没有合适分类时新建目录并补 `README.md`，禁止把不同职责的文件堆进 `lib/`、`utils/` 或 `src/` 根目录。
+**先分类再建文件**：业务页面放 `features/`，跨业务 UI 放 `components/`，路由声明放 `routes/`，服务端状态放 `query/`，客户端状态放 `stores/`，认证/API/Context 等基础设施放 `lib/`。没有合适分类时新建目录，禁止把不同职责的文件堆进 `lib/`、`utils/` 或 `src/` 根目录。
 
 ```
 apps/admin/src/
@@ -128,11 +128,9 @@ apps/admin/src/
 │   ├── AdminLayout/{index.tsx, AdminLayout.tsx}
 │   └── header/HeaderMegaMenu、navbar/{DoubleNavbar,NavbarNested}（三种菜单模式，各含 index.tsx + tsx + css）
 ├── query/                   # TanStack Query：QueryClient、Query Key、跨页面 query hooks
-│   ├── client.ts / keys.ts
-│   └── README.md
+│   └── client.ts / keys.ts
 ├── stores/                  # Zustand：当前租户、布局等纯客户端状态
-│   ├── tenant-store.ts / layout-store.ts
-│   └── README.md
+│   └── tenant-store.ts / layout-store.ts
 └── lib/                     # 认证、API 客户端、Context Provider、纯工具
     ├── auth.ts / api-client.ts / api-error.ts
     ├── me.tsx / permissions.tsx / tenant.tsx
@@ -155,12 +153,17 @@ apps/admin/src/
 - 发版手动流程与 npm 包结构：[README.md](../../README.md) 的「创建新项目」「发布 CLI」章节。
 - 全局偏好（pwsh、代理、mise 等）：`~/.config/opencode/AGENTS.md`。
 
-## 9. 目录导航优先（README 作为导航层）
+## 9. README 是例外，不是源码目录的默认产物
 
-- 每个源码模块目录、`docs` 分类目录、需求 slug 目录必须有 `README.md`，固定四段：**职责 / 文件索引 / 关联 / 同步要求**。只写结构、关系与"读哪个"，不复制实现细节、函数签名或字段清单——那些会随代码腐烂。
-- **工作顺序**：进入陌生目录先读该目录的 `README.md` → 按职责和关联筛出相关文件、列出候选 → 再读具体文件形成结论。**结论必须以具体文件为准，README 只用来决定"读哪些"**，不得只凭目录说明下判断。
-- 改动了文件清单、职责或关联，必须同步更新该目录的 `README.md`；qa 回归时把"目录说明与实际文件一致"作为一条检查项。
-- 例外：`docs/reference/scaffolds/{nest,next,vite}` 是官方原样配置，由 `reference/README.md` 统一说明，不单独加；生成物目录（`dist/`、`.next/`）与框架保留目录不适用。
+- **代码目录默认不写 `README.md`**。文件清单、导出、路由、字段、类型、命令由代码和配置本身表达：看目录、读入口文件（`index.ts`、`*.module.ts`、controller/service、`package.json`、`scripts`）即可得出结论；**结论只认代码**。
+- README 只在这几类位置保留，且只写代码表达不了的信息：
+  1. **仓库 / 应用 / 包根**：启动、端口、环境、部署、边界、入口链接（如根 `README.md`、`apps/server/README.md`）。
+  2. **工具与本地服务手册**：需要人照着操作的运行说明（如 `tools/*`、`docker/observability`）。
+  3. **文档索引**：`docs/README.md`、各分类目录 README、需求 slug README——它们是文档的入口，不是代码导航。
+- **禁止**：在 `src/**` 按目录批量生成 README；**禁止「文件索引」「同步要求」这类要求每次改文件都同步的清单**——那是第二份元数据，忘了改就变成幻觉；禁止把 exports、类型、字段、路由、环境变量、命令逐项抄进 README。
+- **规则放哪**：能编码的进类型 / 校验 / 测试 / 脚本；跨目录硬规则进 `AGENTS.md`、`conventions.md` 或对应 skill；局部约束写在入口文件顶部注释。不要靠目录 README 承载。
+- **漂移处理**：README 与代码冲突时以代码为准，视为文档缺陷；改到该区域时顺手修正或删除，不要为了"保持一致"再补一份说明。
+- 例外：`docs/reference/scaffolds/{nest,next,vite}` 是官方原样配置，由 `reference/README.md` 统一说明；生成物目录（`dist/`、`.next/`）不写 README。
 
 ## 10. 配置文件的注释与脚本声明
 

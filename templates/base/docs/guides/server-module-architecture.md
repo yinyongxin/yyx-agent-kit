@@ -23,8 +23,7 @@ apps/server/
 │   │   └── pipes/
 │   ├── prisma/                 # 数据访问基础设施
 │   │   ├── prisma.module.ts
-│   │   ├── prisma.service.ts
-│   │   └── README.md
+│   │   └── prisma.service.ts
 │   ├── auth/                   # 领域模块：认证与授权
 │   │   ├── auth.module.ts
 │   │   ├── auth.controller.ts  # /starter/api/auth/*
@@ -34,8 +33,7 @@ apps/server/
 │   │   ├── middleware/
 │   │   ├── decorators/
 │   │   ├── providers/
-│   │   ├── repositories/
-│   │   └── README.md
+│   │   └── repositories/
 │   └── <feature>/              # 业务模块（users / orders / ...）
 │       ├── <feature>.module.ts
 │       ├── <feature>.controller.ts  # 可多个 controller（如 users/me.controller.ts）
@@ -45,12 +43,10 @@ apps/server/
 │       │   ├── update-<feature>.dto.ts
 │       │   ├── query-<feature>.dto.ts
 │       │   └── <feature>-response.dto.ts
-│       ├── repositories/
-│       └── README.md
+│       └── repositories/
 ├── prisma/                     # schema + models + migrations + seed
 ├── scripts/                    # 一次性脚本（export-openapi.ts 等）
-├── test/                       # 接口/DB 验收脚本
-└── README.md
+└── test/                       # 接口/DB 验收脚本（应用入口 README 见根）
 ```
 
 规则：
@@ -62,7 +58,7 @@ apps/server/
 - **平台 / 租户双视图**：平台级接口需要复用租户服务时，从 `TenancyModule` 的 exports 引用（如 `MembersService`、`RolesService`），不要复制业务逻辑；平台 Controller 仍挂 `PlatformAdminGuard`，不能借用 `TenantMembershipGuard`。
 - **类型/工具文件**：少量（≤3 个）时用 `*.types.ts` / `*.util.ts` 放模块根；同类文件超过 3 个、或需要跨模块复用时，再建 `types/` / `utils/`。不要为 1–2 个文件提前建目录。
 - **已定义的构件目录**（`dto/`、`repositories/`、`providers/`、`guards/`、`middleware/`、`decorators/`、`interceptors/`）只要有 1 个文件就按目录放置，与上面的「阈值」规则不同。
-- **每个目录必须有 `README.md`**（职责 / 文件索引 / 关联 / 同步要求）。
+- **目录 README 不是默认产物**：源码目录不按目录写 README。模块约束（不变量、破坏性操作、跨模块规则）写在入口文件顶部注释、类型/测试，或统一的 `AGENTS.md` / `docs/guides`；判断以代码为准。
 - `src/generated/`（Prisma Client）是生成物，禁止手改、不提交。
 - `dist/` 是构建产物，不提交。
 
@@ -251,9 +247,8 @@ users/
 │   ├── update-user.dto.ts
 │   ├── query-users.dto.ts
 │   └── user-response.dto.ts
-├── repositories/
-│   └── users.repository.ts
-└── README.md
+└── repositories/
+    └── users.repository.ts
 ```
 
 ```ts
@@ -293,7 +288,7 @@ export class UsersController {
 
 ## 6. 新增模块检查清单
 
-- [ ] 目录名复数 kebab-case，模块内有 `README.md`
+- [ ] 目录名复数 kebab-case，模块内不放冗余 README
 - [ ] Controller 只做校验/转发，业务在 Service
 - [ ] 入参 DTO 有 class-validator + `@ApiProperty`
 - [ ] 成功响应有 `@ApiOkResponse`/`@ApiCreatedResponse` 的 `type`

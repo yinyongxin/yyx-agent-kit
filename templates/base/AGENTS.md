@@ -21,7 +21,7 @@
 - **浏览器登录用 Cookie SSO**：统一登录页在 server 的 `src/auth/pages/`（Eta 服务端渲染），admin / client 不再保存 token，也不要有自己的登录表单；会话靠 httpOnly Cookie，跨域用 `AUTH_COOKIE_DOMAIN`，`returnTo` 必须走白名单。Bearer + refresh token 只给 CLI / 移动端 / 测试。
 - **用户图片资产（头像 / 背景）**：上传走 `/me/assets/:kind`（只收 PNG/JPEG/WebP 并校验文件头，头像 2MB / 背景 8MB），读取只用 `/me` 返回的签名 URL；**不要**把 `FILES_DIR` 挂成静态目录或给图片加公开直链，换图后旧 URL 必须失效。
 - **全站 API 限流**：`RateLimitGuard` 通过 `APP_GUARD` 默认开启（Redis，IP + Controller.method，默认 120 次/分钟）；健康检查/探针用 `@SkipRateLimit()`；高成本或敏感接口用 `@RateLimit({ limit, windowSeconds })` 覆盖；反向代理部署配置 `TRUST_PROXY`。
-- **审计日志**：关键写操作（登录、租户/角色/成员/权限点变更）在 controller 加 `@Audit({ action, resource })`；表 `audit_logs` 为 append-only（禁止改删），查询走 `/starter/api/audit-logs`，管理端 `/observability/audit-logs`。规范见 `apps/server/src/audit/README.md`。
+- **审计日志**：关键写操作（登录、租户/角色/成员/权限点变更）在 controller 加 `@Audit({ action, resource })`；表 `audit_logs` 为 append-only（禁止改删），查询走 `/starter/api/audit-logs`，管理端 `/observability/audit-logs`。规范见本节与 `@Audit` 装饰器定义。
 - **链路追踪**：`apps/server/src/tracing.ts` 初始化 OTel → Tempo（`OTEL_ENABLED=true` 时生效）；入站 server span 由 `TraceMiddleware` 创建（NodeAdapter 下 HTTP 插桩的 context 传不进 middleware），不要重复建 span，也不要改响应头 traceId 来源。
 - 开发期接口统一用 `/api` 相对路径，由 Vite 代理到后端，**不写死后端域名**。
 - 业务接口按领域命名（如 `/orders`、`/patients`），`health` 只做运维探活，不承载业务逻辑。
@@ -32,11 +32,11 @@
 - **先检索再开发**：新增 UI / 功能前，先看 `apps/admin/src/components`、现有 feature 与 `packages/*`；能复用就复用，不重复造轮子（表格、页面壳、用户菜单、品牌等已有底座）。
 - **管理端数据表格统一用 `DataTable`，默认服务端模式**：用 `queryOptions` 让搜索/筛选/排序/分页走后端；`data` 客户端模式只用于 mock / 小数据演示。不要手写 Mantine `Table` + `Pagination`。**工具栏不要放「刷新」按钮**：搜索 / 筛选 / 分页变化本身就会重新请求，`reload()` 只用于业务动作后的重拉。
 - 页面文件放在 `[业务名]/[业务名].tsx`，页面内组件放同级 `components/`。
-- **文件先分类再创建**：管理端按 `routes/`（路由声明）、`features/`（业务域）、`components/`（跨业务 UI）、`query/`（服务端状态）、`stores/`（客户端状态）、`lib/`（认证/API/Context）分层；服务端按业务模块 + `dto/` / `repositories/` / `guards/` / `decorators/` / `interceptors/` 分层。没有合适目录时先建分类目录并补 `README.md`，禁止把不同职责的文件堆进 `src` 根、`lib/` 或 `utils/`。详见 `docs/guides/conventions.md` 的 admin 目录结构。
+- **文件先分类再创建**：管理端按 `routes/`（路由声明）、`features/`（业务域）、`components/`（跨业务 UI）、`query/`（服务端状态）、`stores/`（客户端状态）、`lib/`（认证/API/Context）分层；服务端按业务模块 + `dto/` / `repositories/` / `guards/` / `decorators/` / `interceptors/` 分层。没有合适目录时先建分类目录，禁止把不同职责的文件堆进 `src` 根、`lib/` 或 `utils/`。详见 `docs/guides/conventions.md` 的 admin 目录结构。
 - 后端 Controller 只做参数校验和转发，业务逻辑放 Service。
 - 后端禁止 `res.status().json()` 手动返回错误，统一抛 `HttpException` 子类。
 - 生成物（`dist/`、`*.gen.ts`）禁止手改，也不要加注释。
-- 每个源码目录都要有 `README.md`：职责 / 文件索引 / 关联 / 同步要求。进入陌生目录先读它筛出要读的文件，再读具体代码；结论以代码为准，README 只用于导航。
+- **README 不默认生成**：源码目录不写 README，不维护文件索引 / 同步清单；文件、导出、路由、字段以代码为准，启动与运维说明放各应用根 README。局部不变量写入口文件顶部注释，跨目录规则写 `AGENTS.md` / `docs/guides`。
 - 文档、提交信息、回复使用简体中文。
 
 ## 模块导入约定
@@ -45,7 +45,6 @@
 - **?????**?????????????????????????? `tenantId`????? RLS / `@TenantTx`????????? `<feature>.module.ts`??????/????????????
 - **前端组件 / 页面目录保留 barrel（`index.tsx`）**：只 re-export，不写业务逻辑；外部从目录导入（见 `docs/guides/conventions.md`）。
 - **对外包保留包入口**：`packages/shared` 用 `src/index.ts`，`packages/api` 用生成物入口，外部统一从包名导入。
-- **新增源码目录仍需 `README.md`**：职责 / 文件索引 / 同步要求。
 
 ## 数据库
 

@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- **README 策略调整：不再要求每个源码目录写 README**：删除模板 `apps/*/src/**`、`packages/*/src/**` 与 `scripts` / `test` 下 57 个目录 README；README 只保留在仓库 / 应用 / 包根、工具与运维手册、文档索引。同步改写 `conventions.md` 第 9 节、`AGENTS.md`、chief/qa、product-pipeline / code-review / qa-regression / nestjs skill 与 server 架构文档：代码为唯一事实来源，取消「文件索引 / 同步要求」和 README 一致性门禁，模块约束改为入口注释、类型/测试或统一指南
 - **单租户部署改造**：移除 Tenant / UserTenant / PlatformAdmin / Plan / Subscription、tenantId、RLS、租户上下文与 `/t/:tenantId` 路由；角色与权限改为部署级全局 RBAC；管理端删除租户切换器、租户页与平台管理员门禁，成员页统一为 `/access/users`；迁移基线重建，seed 只创建管理员与 admin/member 角色；部署隔离改由「一个部署一套实例/数据库」保证
 - **浏览器 Cookie SSO + Eta 登录页**：登录页迁到 server 的 `auth/pages`，用 Eta 服务端渲染；登录成功由 `SignInService` 写 httpOnly + SameSite=Lax 会话 Cookie，admin 改为 `credentials: "include"` 并删除 localStorage token / 登录表单；新增 `/auth/logout`、`returnTo` 白名单与跨站登录校验；Bearer + refresh token 继续供 CLI / 移动端 / 测试使用
 - **登录静默续期**：开启 `@nestjs/authentication` 的 refresh token（单次使用 + 轮换 + 族撤销），新增 `refresh_token_families` / `refresh_tokens`、`POST /auth/refresh`、`POST /auth/sign-out`；管理端 401 时单飞刷新并重试原请求，退出登录先撤销服务端 token；改密同时撤销所有族；新增 `test:refresh`

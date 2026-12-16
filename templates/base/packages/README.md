@@ -15,4 +15,3 @@
 
 - 两个包都以 TS 源码形式被消费，`exports` 是白名单：新增子路径必须同时改 `package.json` 的 `exports`，否则引用方解析不到。
 - 不引入宿主环境依赖（`react`、`fetch`、`window`），否则小程序 / App 端无法复用。
-- 每个包的 `src/` 都要有 README，新增目录同样要补。
