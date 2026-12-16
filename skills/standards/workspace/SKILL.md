@@ -30,7 +30,6 @@ description: 通用工程规范：pnpm、mise、monorepo、构建产物、部署
 - `package.json` 的 `exports` 是白名单：新增子路径必须同时改 `exports`，否则引用方解析不到
 - 不引入宿主环境依赖（`react`、`fetch`、`window`），否则小程序 / App 端无法复用
 - 共享只到类型、常量和纯逻辑；UI 组件不要跨端共享
-- 每个包的 `src/` 都要有 README，说明职责、文件索引、注意事项
 
 ## 接口层
 
