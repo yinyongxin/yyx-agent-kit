@@ -13,7 +13,7 @@ import {
 export const FILE_CATEGORIES = ["image", "document", "other"] as const;
 export type FileCategory = (typeof FILE_CATEGORIES)[number];
 
-/** 租户文件列表查询 */
+/** 部署文件列表查询 */
 export class QueryFilesDto {
   @ApiPropertyOptional({ default: 1, minimum: 1 })
   @IsOptional()

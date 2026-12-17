@@ -6,10 +6,9 @@ CREATE EXTENSION IF NOT EXISTS vector;
 -- 由 NestJS 官方 @nestjs/authentication 的 store 在本库建表（通过 Prisma migrations），
 -- 不再需要外部 IdP 的独立数据库。
 
--- 账号分工（RLS 兜底要求）：
+-- 账号分工（最小权限）：
 --   POSTGRES_USER（bootstrap superuser）负责建库/迁移；
---   应用运行时用 app_rw：非 superuser、无 BYPASSRLS、**只授予 DML**（无 CREATE/DDL），
---   否则应用账号可自行 DISABLE ROW LEVEL SECURITY，兜底失效。
+--   应用运行时用 app_rw：非 superuser、无 BYPASSRLS、**只授予 DML**（无 CREATE/DDL）。
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_rw') THEN

@@ -33,7 +33,7 @@ limits_config:
   # 本地保留 7 天；按磁盘与合规要求调整
   retention_period: 168h
   reject_old_samples: false
-  # traceId / userId / tenantId 走 structured metadata，不做 label（避免高基数）
+  # traceId / userId 走 structured metadata，不做 label（避免高基数）
   allow_structured_metadata: true
 
 compactor:

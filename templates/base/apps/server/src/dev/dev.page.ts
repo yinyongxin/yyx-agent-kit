@@ -486,7 +486,7 @@ export const renderDevPage = (): string => `<!doctype html>
       <article class="tile">
         <div class="tile-head"><h2>演示账号</h2><span>可重复执行</span></div>
         <p class="seed-note">
-          一键创建/重置平台超管、平台运维、租户管理员、普通成员、文件角色、多租户、停用成员与禁用账号。
+          一键创建/重置演示管理员与普通成员两个账号（单租户部署）。
           默认统一密码 <code>demo_pwd_2026</code>，可用 <code>DEMO_USER_PASSWORD</code> 覆盖。
         </p>
         <button id="seed-demo" class="seed-btn" type="button">重置演示账号</button>
@@ -496,12 +496,10 @@ export const renderDevPage = (): string => `<!doctype html>
       <article class="tile">
         <div class="tile-head"><h2>数据库维护</h2><span>仅本地</span></div>
         <p class="seed-note">
-          清理软删除测试租户（e2e / audit / prov / ui / ego / qa / test）及其角色、成员、文件、订阅。
-          清空审计日志需要 <code>MIGRATE_DATABASE_URL</code>，会绕过 append-only RLS。
+          清空审计日志需要 <code>MIGRATE_DATABASE_URL</code>，仅用于本地开发维护。
         </p>
         <div class="cleanup-actions">
-          <button id="cleanup-preview" class="cleanup-btn" type="button">预览清理</button>
-          <button id="cleanup-tenants" class="cleanup-btn danger" type="button">清理测试租户</button>
+          <button id="cleanup-preview" class="cleanup-btn" type="button">查看审计统计</button>
           <button id="cleanup-audit" class="cleanup-btn danger" type="button">清空审计日志</button>
         </div>
         <div id="cleanup-status" class="seed-status"></div>
@@ -529,22 +527,16 @@ export const renderDevPage = (): string => `<!doctype html>
   var state = { services: [], prev: null, events: [], ms: null, filter: "all", view: "overview" };
 
   var DEMO_ACCOUNTS = [
-    { scenario: "平台超管", email: "demo.platform@example.com" },
-    { scenario: "平台运维", email: "demo.ops@example.com" },
-    { scenario: "租户管理员", email: "demo.tenantadmin@example.com" },
-    { scenario: "普通成员", email: "demo.member@example.com" },
-    { scenario: "文件管理员", email: "demo.files@example.com" },
-    { scenario: "多租户用户", email: "demo.multi@example.com" },
-    { scenario: "已停用成员", email: "demo.suspended@example.com" },
-    { scenario: "禁用账号", email: "demo.disabled@example.com" }
+    { scenario: "管理员", email: "demo.admin@example.com" },
+    { scenario: "普通成员", email: "demo.member@example.com" }
   ];
 
   var COMMANDS = [
     "pnpm dev",
     "pnpm api:generate",
     "pnpm lint",
-    "pnpm --filter @starter/server test:e2e",
-    "pnpm --filter @starter/server test:rls",
+    "pnpm --filter @starter/server test:users",
+    "pnpm --filter @starter/server test:logs",
     "docker compose up -d"
   ];
 
@@ -882,10 +874,9 @@ export const renderDevPage = (): string => `<!doctype html>
   function bindCleanup() {
     var status = document.getElementById("cleanup-status");
     var preview = document.getElementById("cleanup-preview");
-    var tenants = document.getElementById("cleanup-tenants");
     var audit = document.getElementById("cleanup-audit");
-    if (!status || !preview || !tenants || !audit) return;
-    var buttons = [preview, tenants, audit];
+    if (!status || !preview || !audit) return;
+    var buttons = [preview, audit];
 
     function setBusy(busy) {
       buttons.forEach(function (button) {
@@ -911,9 +902,7 @@ export const renderDevPage = (): string => `<!doctype html>
         })
         .then(function (data) {
           if (action === "preview") {
-            status.textContent = "待清理 " + data.tenants.length + " 个测试租户 · " + data.auditLogs + " 条审计日志";
-          } else if (action === "test-tenants") {
-            status.textContent = "已删除 " + data.removedTenants + " 个测试租户";
+            status.textContent = "当前 " + data.auditLogs + " 条审计日志";
           } else {
             status.textContent = "已清空 " + data.purgedAuditLogs + " 条审计日志";
           }
@@ -929,9 +918,6 @@ export const renderDevPage = (): string => `<!doctype html>
     }
 
     preview.addEventListener("click", function () { run("preview"); });
-    tenants.addEventListener("click", function () {
-      run("test-tenants", "将硬删除所有软删除测试租户及其角色/成员/文件/订阅，确定继续？");
-    });
     audit.addEventListener("click", function () {
       run("audit-logs", "将清空全部本地审计日志，确定继续？");
     });

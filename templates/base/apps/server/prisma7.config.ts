@@ -23,7 +23,7 @@ export default defineConfig({
   },
   datasource: {
     // 迁移/建库用 bootstrap superuser（migrate dev 需要 CREATEDB 影子库、DDL 权限）；
-    // 应用运行时用 DATABASE_URL（app_rw，非 superuser，RLS 生效）
+    // 应用运行时用 DATABASE_URL（app_rw，非 superuser，最小权限）
     url: process.env["MIGRATE_DATABASE_URL"] ?? process.env["DATABASE_URL"],
   },
 });

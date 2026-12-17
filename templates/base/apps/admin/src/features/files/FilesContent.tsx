@@ -103,7 +103,7 @@ const toRow = (file: FileResponseDto): FileRow => ({
   sizeLabel: formatSize(file.size),
 });
 
-/** 租户文件：服务端分页 / 搜索 / 类型筛选，上传下载均走鉴权接口 */
+/** 部署文件：服务端分页 / 搜索 / 类型筛选，上传下载均走鉴权接口 */
 export const FilesContent = () => {
   const { can } = usePermissions();
   const canWrite = can(PERMISSIONS.fileWrite);

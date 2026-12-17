@@ -17,7 +17,7 @@ export type PermissionRow = Prisma.PermissionGetPayload<{
 }>;
 
 /**
- * 权限点是全局表（无 tenantId），走 `prisma.scoped` 读取。
+ * 权限点是部署级只读表，直接通过 `PrismaService` 读取。
  * `_count.roles` 统计的是 RolePermission 关联行数，用来阻止删除仍被角色引用的权限点。
  */
 @Injectable()

@@ -77,7 +77,7 @@ export class DevController {
     return this.demoSeed.run();
   }
 
-  /** 数据库维护：预览/清理测试租户、清空审计日志；仅开发环境 */
+  /** 数据库维护：审计统计 / 清空审计日志；仅开发环境（保留 test-tenants 兼容返回空） */
   @Public()
   @Post(asRoute(API_ROUTES.devCleanup))
   @RateLimit({ limit: 1, windowSeconds: 3 })

@@ -19,10 +19,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const prismaDir = join(here, "..", "prisma");
 
 /** 联合主键的关联表：不要求 id / createdAt / updatedAt */
-const JOIN_MODELS = new Set(["UserTenant", "UserRole", "RolePermission"]);
+const JOIN_MODELS = new Set(["UserRole", "RolePermission"]);
 
-/** 使用自然主键、没有 id 列的模型 */
-const NATURAL_ID_MODELS = new Set(["PlatformAdmin"]);
+/** 使用自然主键、没有 id 列的模型（当前无） */
+const NATURAL_ID_MODELS = new Set();
 
 /** 使用外部/哈希主键的模型：不要求 uuid 默认值 */
 const EXTERNAL_ID_MODELS = new Set([

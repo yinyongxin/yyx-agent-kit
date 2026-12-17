@@ -38,7 +38,7 @@ const toJson = (value: unknown): Prisma.InputJsonValue | undefined => {
 /**
  * 审计日志写入。
  *
- * - append-only：只 insert，不 update / delete（数据库 RLS 也禁止）
+ * - append-only：只 insert，不 update / delete
  * - 写入失败只 warn，不影响业务响应；后续可加补偿队列
  * - traceId / ip / userAgent 自动从 RequestContext 取
  * - 用 createMany 避免 `INSERT ... RETURNING` 受 SELECT policy 影响

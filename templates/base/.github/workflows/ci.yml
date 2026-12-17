@@ -124,23 +124,20 @@ jobs:
 
       - name: E2E tests
         run: |
-          pnpm --filter @starter/server test:e2e
-          pnpm --filter @starter/server test:tenants
           pnpm --filter @starter/server test:users
-          pnpm --filter @starter/server test:members
           pnpm --filter @starter/server test:roles
           pnpm --filter @starter/server test:permissions
           pnpm --filter @starter/server test:authz
           pnpm --filter @starter/server test:profile
+          pnpm --filter @starter/server test:refresh
+          pnpm --filter @starter/server test:cookie
           pnpm --filter @starter/server test:throttle
           pnpm --filter @starter/server test:rate-limit
           pnpm --filter @starter/server test:sessions
           pnpm --filter @starter/server test:files
-          pnpm --filter @starter/server test:provisioning
-          pnpm --filter @starter/server test:rls
+          pnpm --filter @starter/server test:assets
           pnpm --filter @starter/server test:generated
           pnpm --filter @starter/server test:logs
-          pnpm --filter @starter/server test:audit
           pnpm --filter @starter/server test:traces
 
       - name: Upload server log

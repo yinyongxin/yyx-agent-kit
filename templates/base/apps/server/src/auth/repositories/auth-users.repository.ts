@@ -6,8 +6,7 @@ import type { User } from "../user.types";
  * 官方 @nestjs/authentication 不读用户表，只通过本类拿用户。
  * 密码哈希留在仓库内部，对外只返回不含敏感字段的 User（见官方文档 Quick Start）。
  *
- * 注意：User 是全局身份表（UNSCOPED），这里不能用 tenantId 过滤——
- * 登录时还没有租户上下文，强制 scoped 会抛「上下文缺失」。
+ * 注意：单租户部署，User 是全局身份表，直接按邮箱/id 查询。
  */
 @Injectable()
 export class AuthUsersRepository {
@@ -37,7 +36,7 @@ export class AuthUsersRepository {
     }) as Promise<User | null>;
   }
 
-  /** 登录专用：取密码哈希。User 是 UNSCOPED 全局表，无租户上下文也能查。 */
+  /** 登录专用：取密码哈希。 */
   async findCredentials(
     email: string,
   ): Promise<{ user: User; passwordHash: string | null } | null> {

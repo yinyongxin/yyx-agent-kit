@@ -30,7 +30,7 @@ import { PermissionsService } from "./permissions.service";
 /**
  * 权限点目录（/permissions），只读。
  *
- * 权限点是后端契约：由 seed / 迁移维护，前端和租户角色只能引用，不能增删改。
+ * 权限点是后端契约：由 seed / 迁移维护，前端和角色只能引用，不能增删改。
  */
 @ApiTags("permissions")
 @ApiBearerAuth()

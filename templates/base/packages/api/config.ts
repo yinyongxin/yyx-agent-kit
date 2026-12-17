@@ -13,11 +13,6 @@ import { createApiClient, type ApiClientOptions } from "./src/client";
 export interface ConfigureApiClientOptions {
   /** 取当前 access token；返回 null 表示未登录 */
   getToken?: () => string | null;
-  /**
-   * 取当前租户 id，带租户前缀的接口必填。
-   * 多租户：租户切换器写入；单租户：`() => DEFAULT_TENANT_ID`。
-   */
-  getTenantId?: () => string | null;
   /** 收到 401 时回调：清会话并跳登录。登录接口自身不触发 */
   onUnauthorized?: () => void;
   /** 非 Web 端注入自己的请求器 */

@@ -13,7 +13,7 @@ import { API_PREFIX } from "./shared";
 export const buildOpenApiDocument = (app: INestApplication): OpenAPIObject => {
   const config = new DocumentBuilder()
     .setTitle("starter API")
-    .setDescription(`starter 模板后端接口（Bearer JWT，多租户路由 ${API_PREFIX}/t/:tenantId/...）`)
+    .setDescription(`starter 模板后端接口（单租户，路由前缀 ${API_PREFIX}）`)
     .setVersion("1.0")
     .addBearerAuth()
     .build();

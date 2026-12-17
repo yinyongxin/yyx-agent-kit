@@ -2264,7 +2264,7 @@
   },
   "info": {
     "title": "starter API",
-    "description": "starter 模板后端接口（Bearer JWT，多租户路由 /starter/api/t/:tenantId/...）",
+    "description": "starter 模板后端接口（单租户，路由前缀 /starter/api）",
     "version": "1.0",
     "contact": {}
   },

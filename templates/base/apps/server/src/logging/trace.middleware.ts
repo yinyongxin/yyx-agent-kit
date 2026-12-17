@@ -20,7 +20,6 @@ export interface TracedRequest extends NodeRequest {
   traceId?: string;
   spanId?: string;
   requestId?: string;
-  tenantId?: string;
   user?: { id?: string };
   __reqBody?: unknown;
   __resBody?: unknown;

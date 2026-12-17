@@ -20,7 +20,6 @@ const storage = new AsyncLocalStorage<RequestContextValue>();
 /**
  * 请求级上下文（traceId / spanId / requestId）。
  *
- * 与 TenantContext 分开：租户上下文只在 /t/:tenantId 路由写入；
  * trace 上下文对每个请求都有，日志、异常过滤器、下游调用都用它。
  */
 export const RequestContext = {

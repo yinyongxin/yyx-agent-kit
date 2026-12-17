@@ -63,7 +63,7 @@ interface ParsedEntry {
  * 设计：
  * - 请求日志只进 Loki（不落业务库）；这里只读，不做写
  * - 分页用「多取一页」实现（Loki 无 offset），最多取 5000 条
- * - level 是 label；traceId/userId/tenantId 是 structured metadata
+ * - level 是 label；traceId/userId 是 structured metadata
  */
 @Injectable()
 export class LogsService {

@@ -7,7 +7,7 @@ import type { FileStorage } from "./file-storage";
 /**
  * 本地磁盘驱动：默认写到 `FILES_DIR`（相对进程 cwd）。
  *
- * key 只由服务端生成（tenantId/年/月/uuid），不接受用户文件名；
+ * key 只由服务端生成（年/月/uuid），不接受用户文件名；
  * 仍然校验 resolve 后路径必须在 root 内，防止数据库被篡改时路径穿越。
  */
 @Injectable()

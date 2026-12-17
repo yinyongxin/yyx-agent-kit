@@ -1,7 +1,6 @@
 /** 全局身份用户（由我们定义，官方认证包只认这个形状）。
  *
- * 多对多改造后 User 不再持有 tenantId；角色信息也不在这里——
- * 当前租户的角色由 TenantMembershipGuard 按 UserRole + Role.tenantId 查询，避免跨租户混淆。
+ * 单租户部署：User 不再持有 tenantId；用户角色由 UserRole + Role 关联查询（部署级角色）。
  */
 export interface User {
   id: string;

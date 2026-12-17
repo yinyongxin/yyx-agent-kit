@@ -11,7 +11,7 @@ import { AuditService } from "./audit.service";
 /**
  * 审计日志（append-only）。
  *
- * - `@Global`：业务模块（auth / tenants）直接注入 `AuditService`，不用逐个 import
+ * - `@Global`：业务模块（auth / users / roles 等）直接注入 `AuditService`，不用逐个 import
  * - 全局拦截器只处理带 `@Audit()` 的 handler
  * - 写入与查询走同一张 PostgreSQL 表；请求日志仍在 Loki
  */

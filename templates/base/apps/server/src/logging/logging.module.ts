@@ -11,7 +11,7 @@ import { TraceMiddleware } from "./trace.middleware";
 /**
  * 日志模块（pino + nestjs-pino）：
  * - JSON 输出（stdout），生产由 Docker/PM2/Alloy 收集
- * - 每个请求自动完成日志：req/res、状态、耗时、traceId、userId/tenantId
+ * - 每个请求自动完成日志：req/res、状态、耗时、traceId、userId
  * - 请求/响应体由 LoggingInterceptor 挂到 req，合并进同一条 completion log
  * - 4xx → warn，5xx/异常 → error（带堆栈，LoggerErrorInterceptor 在 main.ts 注册）
  * - 响应头统一返回 X-Trace-Id / traceparent

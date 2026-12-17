@@ -15,7 +15,7 @@ export const ForbiddenContent = ({ description }: { description?: string }) => {
           <Title order={4}>无权限访问</Title>
           <Text size="sm" c="dimmed" ta="center">
             {description ??
-              "当前账号缺少访问该页面所需的权限，请联系租户管理员调整角色。"}
+              "当前账号缺少访问该页面所需的权限，请联系管理员调整角色。"}
           </Text>
           <Button variant="default" onClick={() => navigate({ to: "/" })}>
             返回工作台

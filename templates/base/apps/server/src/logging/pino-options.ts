@@ -86,7 +86,6 @@ export const createPinoHttpOptions = (config: ConfigService) => {
       const traced = req as TracedRequest;
       const props: Record<string, unknown> = {
         userId: traced.user?.id,
-        tenantId: traced.tenantId,
       };
       if (httpBody) {
         props.reqBody = traced.__reqBody;
